@@ -1,6 +1,16 @@
 package com.minechai.create_sandustry.mixin;
 
 import com.minechai.create_sandustry.compat.create.DeployerBrushCompat;
+import com.minechai.create_sandustry.content.archaeology.GoldenBrushes;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BrushItem;
 import net.minecraft.world.item.context.UseOnContext;
@@ -23,6 +33,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(BrushItem.class)
 public abstract class BrushItemMixin {
+    @WrapOperation(method = "onUseTick", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/ItemStack;hurtAndBreak(ILnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;)V"))
+    private void createsandustry$finishBrushing(ItemStack stack, int amount, LivingEntity entity, EquipmentSlot slot,
+                                               Operation<Void> original, @Local BlockPos pos) {
+        if (entity instanceof Player player && entity.level() instanceof ServerLevel level) {
+            GoldenBrushes.finishBrushing(level, pos, player, stack, slot);
+        } else {
+            original.call(stack, amount, entity, slot);
+        }
+    }
+
     @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)
     private void createsandustry$deployerAutoBrush(UseOnContext context,
                                                    CallbackInfoReturnable<InteractionResult> cir) {

@@ -1,4 +1,12 @@
 {
+  "kitchen_shovel.evolve": {
+    "subtitle": "subtitles.createsandustry.kitchen_shovel.evolve",
+    "sounds": [{"name": "createsandustry:kitchen/shovel_evolve", "attenuation_distance": 12}]
+  },
+  "kitchen_shovel.quality_up": {
+    "subtitle": "subtitles.createsandustry.kitchen_shovel.quality_up",
+    "sounds": [{"name": "createsandustry:kitchen/wok_ding", "attenuation_distance": 8}]
+  },
   "kinetic_press.start": {
     "subtitle": "subtitles.createsandustry.kinetic_press.start",
     "sounds": [{"name": "minecraft:block/copper_bulb/toggle", "pitch": 0.9, "attenuation_distance": 8}]

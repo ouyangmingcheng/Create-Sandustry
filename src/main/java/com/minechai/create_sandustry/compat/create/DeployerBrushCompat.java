@@ -1,6 +1,8 @@
 package com.minechai.create_sandustry.compat.create;
 
 import com.minechai.create_sandustry.foundation.event.ArchaeologyCompletedEvent;
+import com.minechai.create_sandustry.content.archaeology.GoldenBrushes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -91,7 +93,7 @@ public final class DeployerBrushCompat {
         EquipmentSlot slot = brushStack.equals(player.getItemBySlot(EquipmentSlot.OFFHAND))
                 ? EquipmentSlot.OFFHAND
                 : EquipmentSlot.MAINHAND;
-        brushStack.hurtAndBreak(1, player, slot);
+        GoldenBrushes.finishBrushing((ServerLevel) level, pos, player, brushStack, slot);
 
         // 4) 一次考古已经真正完成：发出考古完成事件（同一次操作只发一次）。
         //    机械手本身是假玩家，FTB 等兼容模块只接受真实玩家，因此这里解析出可归属的真实玩家。

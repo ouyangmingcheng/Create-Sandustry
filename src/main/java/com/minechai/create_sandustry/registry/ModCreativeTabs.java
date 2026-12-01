@@ -5,8 +5,7 @@ import java.util.Collection;
 import java.util.List;
 
 import com.minechai.create_sandustry.CreateSandustry;
-import com.minechai.create_sandustry.content.sandmastersword.SandMasterSwordForms;
-import com.minechai.create_sandustry.content.sandsword.SandSwordForms;
+import com.minechai.create_sandustry.compat.kaleidoscope.CookeryKitchenShovels;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -60,11 +59,12 @@ public final class ModCreativeTabs {
                 ModItems.GOLDEN_HEART.get(),
                 ModItems.SAND_SOUL.get(),
                 ModItems.SAND_BALL.get(),
-                ModItems.SAND_SWORD.get());
-        materials.add(SandSwordForms.createBrokenInstance());
-        materials.add(ModItems.SAND_MASTER_SWORD.get().getDefaultInstance());
-        // Keep the freshly broken form (zero durability), rather than a repaired instance.
-        materials.add(SandMasterSwordForms.createBrokenInstance());
+                ModItems.SAND_SWORD.get(),
+                ModItems.SAND_MASTER_SWORD.get(),
+                ModItems.GOLDEN_BRUSH.get());
+        if (CookeryKitchenShovels.GOLDEN_KITCHEN_SHOVEL.isBound()) {
+            materials.add(CookeryKitchenShovels.GOLDEN_KITCHEN_SHOVEL.toStack());
+        }
         materials.addAll(stacks(
                 ModItems.SAND_MASTER_SWORD_PEDESTAL.get(),
                 ModItems.POTATO_ROCKET.get(),

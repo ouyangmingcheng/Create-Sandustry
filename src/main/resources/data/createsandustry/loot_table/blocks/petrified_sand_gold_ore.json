@@ -46,7 +46,7 @@
                   "function": "minecraft:explosion_decay"
                 }
               ],
-              "name": "minecraft:raw_gold"
+              "name": "create:crushed_raw_gold"
             }
           ]
         }

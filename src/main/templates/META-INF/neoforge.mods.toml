@@ -89,7 +89,7 @@ config="${mod_id}.mixins.json"
 [[dependencies.${mod_id}]]
     modId="kaleidoscope_cookery"
     type="optional"
-    reason="Enables Golden Selection compatibility for Kaleidoscope Cookery dishes."
+    reason="Enables Golden Selection for dishes and, with Cookery 1.7.0 or later, the Golden Kitchen Shovel."
     versionRange="[1.6.0,)"
     ordering="AFTER"
     side="BOTH"

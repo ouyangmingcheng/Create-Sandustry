@@ -5,6 +5,7 @@ import java.util.UUID;
 import com.minechai.create_sandustry.CreateSandustry;
 import com.minechai.create_sandustry.api.florinol.FlorinolToolBinding;
 import com.minechai.create_sandustry.api.florinol.FlorinolToolEnergySnapshot;
+import com.minechai.create_sandustry.compat.kaleidoscope.KitchenShovelProgress;
 import com.minechai.create_sandustry.content.moonhop.MoonhopProcessState;
 import com.mojang.serialization.Codec;
 
@@ -24,6 +25,16 @@ public final class ModDataComponents {
             DATA_COMPONENT_TYPES.register("golden_selection", () -> DataComponentType.<Boolean>builder()
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL)
+                    .build());
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<KitchenShovelProgress>> KITCHEN_SHOVEL_PROGRESS =
+            DATA_COMPONENT_TYPES.register("kitchen_shovel_progress", () -> DataComponentType.<KitchenShovelProgress>builder()
+                    .persistent(KitchenShovelProgress.CODEC)
+                    .networkSynchronized(KitchenShovelProgress.STREAM_CODEC)
+                    .build());
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> BRUSH_ARCHAEOLOGY_COUNT =
+            DATA_COMPONENT_TYPES.register("brush_archaeology_count", () -> DataComponentType.<Integer>builder()
+                    .persistent(Codec.intRange(0, 100))
+                    .networkSynchronized(ByteBufCodecs.VAR_INT)
                     .build());
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> THERMAL_HEAT =

@@ -15,11 +15,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class AmethystFlowerBlock extends CropBlock {
     public static final MapCodec<AmethystFlowerBlock> CODEC = simpleCodec(AmethystFlowerBlock::new);
     public static final int MAX_AGE = 3;
     public static final IntegerProperty AGE = BlockStateProperties.AGE_3;
+    private static final VoxelShape[] SHAPE_BY_AGE = {
+            Block.box(4, 0, 4, 12, 4, 12),
+            Block.box(3, 0, 3, 13, 8, 13),
+            Block.box(2, 0, 2, 14, 11, 14),
+            Block.box(2, 0, 2, 14, 14, 14)
+    };
 
     public AmethystFlowerBlock(Properties properties) {
         super(properties);
@@ -38,6 +46,11 @@ public class AmethystFlowerBlock extends CropBlock {
     @Override
     public int getMaxAge() {
         return MAX_AGE;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE_BY_AGE[getAge(state)];
     }
 
     @Override

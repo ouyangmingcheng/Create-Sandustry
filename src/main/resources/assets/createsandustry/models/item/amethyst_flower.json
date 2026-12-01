@@ -1,3 +1,6 @@
 {
-  "parent": "createsandustry:block/amethyst_flower_stage3"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "createsandustry:block/amethyst_flower_stage3"
+  }
 }

@@ -184,9 +184,11 @@ dependencies {
     // at runtime, use the full JEI jar for NeoForge
     runtimeOnly("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}")
 
-    // Optional Kaleidoscope Cookery compatibility; local jar is only required for development builds.
-    compileOnly files('libs/kaleidoscopecookery-1.6.0-neoforge+mc1.21.1.jar')
-    localRuntime files('libs/kaleidoscopecookery-1.6.0-neoforge+mc1.21.1.jar')
+    // Kaleidoscope Cookery 1.7.0 provides the spatula tags used by the optional integration.
+    def localCookery = file('libs/kaleidoscopecookery-1.7.0-neoforge+mc1.21.1.jar')
+    def cookery = localCookery.isFile() ? files(localCookery) : 'curse.maven:kaleidoscope-cookery-1309203:9788736'
+    compileOnly cookery
+    localRuntime cookery
 
     // Biotech 2.0.0-beta.3 requires build.381 or newer when KubeJS is installed.
     api "dev.latvian.mods:kubejs-neoforge:2101.7.2-build.381"

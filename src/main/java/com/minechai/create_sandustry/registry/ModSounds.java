@@ -17,6 +17,10 @@ public final class ModSounds {
             register("kinetic_press.start");
     public static final DeferredHolder<SoundEvent, SoundEvent> KINETIC_PRESS_IMPACT =
             register("kinetic_press.impact");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KITCHEN_SHOVEL_EVOLVE =
+            register("kitchen_shovel.evolve");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KITCHEN_SHOVEL_QUALITY_UP =
+            register("kitchen_shovel.quality_up");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> OPENING_CLUE =
             register("music.opening_clue");

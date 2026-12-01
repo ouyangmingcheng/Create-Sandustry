@@ -7,6 +7,7 @@ import com.minechai.create_sandustry.content.catlitter.CatLitterBlock;
 import com.minechai.create_sandustry.compat.create.CreateHeatCompat;
 import com.minechai.create_sandustry.compat.create.RocketPotatoIntegration;
 import com.minechai.create_sandustry.compat.createstuffadditions.BrassArmorFlorinolCompat;
+import com.minechai.create_sandustry.compat.kaleidoscope.CookeryKitchenShovels;
 import com.minechai.create_sandustry.content.sandmastersword.SandMasterSwordPedestalEvents;
 import com.minechai.create_sandustry.network.ModNetwork;
 import com.minechai.create_sandustry.registry.ModAdvancementTriggers;
@@ -58,6 +59,7 @@ public final class ModBootstrap {
         modEventBus.addListener(CatLitterBlock::addBlockEntityType);
         ModEntityTypes.register(modEventBus);
         ModItems.register(modEventBus);
+        CookeryKitchenShovels.register(modEventBus);
         ModSounds.register(modEventBus);
         ModRecipeTypes.register(modEventBus);
         ModCreativeTabs.register(modEventBus);

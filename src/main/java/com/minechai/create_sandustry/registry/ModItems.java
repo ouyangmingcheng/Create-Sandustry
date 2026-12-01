@@ -19,8 +19,11 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BrushItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.DiscFragmentItem;
 import net.minecraft.world.food.FoodProperties;
@@ -28,6 +31,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
@@ -37,6 +41,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreateSandustry.MODID);
+    public static final DeferredItem<BrushItem> GOLDEN_BRUSH = ITEMS.registerItem(
+            "golden_brush", properties -> new BrushItem(properties.durability(1)));
 public static final DeferredItem<BlockItem> GOLDEN_EXPERIENCE_BLOCK = ITEMS.registerItem("golden_experience_block", properties -> new BlockItem(ModBlocks.GOLDEN_EXPERIENCE_BLOCK.get(), properties) {
         @Override
         public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
@@ -168,7 +174,12 @@ public static final DeferredItem<com.minechai.create_sandustry.content.experienc
                     .stacksTo(1)
                     .rarity(Rarity.RARE)
                     .jukeboxPlayable(ModJukeboxSongs.OPENING_CLUE)
-                    .component(ModDataComponents.MELODY_PUZZLE_ID.get(), "opening")));
+                    .component(ModDataComponents.MELODY_PUZZLE_ID.get(), "opening")) {
+                @Override
+                public Component getName(ItemStack stack) {
+                    return super.getName(stack).copy().withStyle(ChatFormatting.GOLD);
+                }
+            });
 
     public static final DeferredItem<SequencedAssemblyItem> INCOMPLETE_MUSIC_DISC_OPENING = ITEMS.registerItem(
             "incomplete_music_disc_opening", SequencedAssemblyItem::new);

@@ -42,6 +42,7 @@
     "ServerLevelTimeLockMixin",
     "LevelDaytimeMixin",
     "compat.kaleidoscope.KaleidoscopeQualityUtilsMixin",
+    "compat.kaleidoscope.KaleidoscopePotBlockEntityMixin",
     "compat.poopsky.FecalIncontinenceEffectMixin",
     "compat.poopsky.PoopTntUtilMixin",
     "compat.aeronautics.LevititeBlendHelperMixin",
@@ -56,6 +57,7 @@
   ],
   "client": [
     "client.CreativeModeInventoryScreenMixin",
+    "client.EffectRenderingInventoryScreenMixin",
     "client.PonderExperienceLightingMixin",
     "client.SequencedAssemblyGravityJeiMixin",
     "client.ItemRendererMixin",

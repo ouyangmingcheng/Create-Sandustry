@@ -2,6 +2,7 @@ package com.minechai.create_sandustry.infrastructure.command;
 
 import java.util.Collection;
 
+import com.minechai.create_sandustry.compat.kaleidoscope.CookeryKitchenShovels;
 import com.minechai.create_sandustry.content.sandheart.SandHeartManager;
 import com.minechai.create_sandustry.content.sandmastersword.SandSwordHealthPenalty;
 import com.minechai.create_sandustry.registry.ModAttachments;
@@ -28,6 +29,17 @@ public final class SandustryCommands {
                                 .executes(context -> clearPenalty(
                                         context.getSource(),
                                         EntityArgument.getPlayers(context, "targets")))));
+        if (CookeryKitchenShovels.GOLDEN_KITCHEN_SHOVEL.isBound()) {
+            root.then(Commands.literal("evolve_kitchen_shovel")
+                    .executes(context -> {
+                        CommandSourceStack source = context.getSource();
+                        if (CookeryKitchenShovels.evolveHeldShovel(source.getPlayerOrException())) {
+                            return 1;
+                        }
+                        source.sendFailure(Component.translatable("commands.createsandustry.evolve_kitchen_shovel.hold_shovel"));
+                        return 0;
+                    }));
+        }
         dispatcher.register(root);
     }
 

@@ -1,5 +1,8 @@
 package com.minechai.create_sandustry.client;
 
+import com.minechai.create_sandustry.content.archaeology.client.GoldenBrushModels;
+import com.minechai.create_sandustry.compat.kaleidoscope.client.GoldenKitchenShovelModels;
+import com.minechai.create_sandustry.compat.kaleidoscope.client.GoldenWokSpark;
 import com.minechai.create_sandustry.foundation.render.GoldenGlintRenderBuffers;
 import com.minechai.create_sandustry.content.goldenselection.client.GoldenSelectionEffectRenderer;
 import com.minechai.create_sandustry.content.moonhop.client.MoonhopBlockClient;
@@ -21,6 +24,11 @@ public final class SandustryClient {
         SiftingBeltClientEvents.init();
         CreateSandustryPonderPlugin.register();
         modEventBus.addListener(GoldenGlintRenderBuffers::registerRenderBuffers);
+        modEventBus.addListener(GoldenKitchenShovelModels::onClientSetup);
+        modEventBus.addListener(GoldenBrushModels::onClientSetup);
+        modEventBus.addListener(GoldenBrushModels::onModelBake);
+        modEventBus.addListener(GoldenKitchenShovelModels::onModelBake);
+        modEventBus.addListener(GoldenWokSpark::registerProviders);
         SandCasingClient.register(modEventBus);
         ThermalBufferItemProperties.register(modEventBus);
         GoldenSelectionEffectRenderer.register(modEventBus);
