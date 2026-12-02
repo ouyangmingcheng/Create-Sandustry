@@ -1,6 +1,9 @@
 ### Gradle ###
 .gradle
 build/
+/gradlew
+/gradlew.bat
+/settings.gradle
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/**/build/
 
@@ -52,6 +55,7 @@ replay_pid*
 /net/
 
 ### Local assets, documentation, dependencies and tools ###
+/art/
 /coin_textures/
 /docs/
 /libs/
