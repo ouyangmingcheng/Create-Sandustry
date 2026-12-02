@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/brush",
+  "textures": {
+    "layer0": "createsandustry:item/golden_brush"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "brushing": 0.25
+      },
+      "model": "createsandustry:item/golden_brush_brushing_0"
+    },
+    {
+      "predicate": {
+        "brushing": 0.5
+      },
+      "model": "createsandustry:item/golden_brush_brushing_1"
+    },
+    {
+      "predicate": {
+        "brushing": 0.75
+      },
+      "model": "createsandustry:item/golden_brush_brushing_2"
+    }
+  ]
+}

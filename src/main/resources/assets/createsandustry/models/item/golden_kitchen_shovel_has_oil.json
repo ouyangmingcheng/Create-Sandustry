@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "createsandustry:item/golden_kitchen_shovel_has_oil"
+  }
+}

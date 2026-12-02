@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "createsandustry:item/golden_kitchen_shovel"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "kaleidoscope_cookery:has_oil": 1.0
+      },
+      "model": "createsandustry:item/golden_kitchen_shovel_has_oil"
+    }
+  ]
+}
