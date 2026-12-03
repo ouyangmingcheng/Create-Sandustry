@@ -165,6 +165,25 @@ ServerEvents.recipes(event => {
 
 配方类型分别为 `createsandustry:sifting` 和 `createsandustry:pressing`，可用于 `event.remove`、`event.replaceInput` 和 `event.replaceOutput` 的筛选条件。替换产出会保留原有数量与概率。
 
+### 序列装配中的重力压制
+
+数据包可把 `createsandustry:pressing` 配方放入 `create:sequenced_assembly` 的 `sequence` 数组。步骤的 `ingredient` 和首项 `results` 填入半成品，外层配方决定起始原料、装配进度和最终产物。步骤中的额外产出仍按各自概率判定。
+
+安装 KubeJS Create 后，也可以在脚本中把普通动力冲压和重力压制接成一条流程。
+
+```js
+ServerEvents.recipes(event => {
+  const intermediate = 'create:incomplete_precision_mechanism'
+  const create = event.recipes.create
+  const sandustry = event.recipes.createsandustry
+
+  create.sequenced_assembly(['minecraft:iron_ingot'], 'minecraft:copper_ingot', [
+    create.pressing(intermediate, intermediate),
+    sandustry.pressing(intermediate, intermediate, 40, 8, 200)
+  ]).transitionalItem(intermediate).loops(2).id('kubejs:gravity_press_assembly')
+})
+```
+
 ## 开发与构建
 
 使用 JDK 21，在项目根目录运行：

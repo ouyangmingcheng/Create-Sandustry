@@ -1,5 +1,7 @@
 package com.minechai.create_sandustry.registry;
 
+import com.minechai.create_sandustry.compat.createstuffadditions.DroneShaftBreakEvent;
+
 import com.minechai.create_sandustry.CreateSandustry;
 import com.minechai.create_sandustry.foundation.event.ArchaeologyCompletedEvent;
 
@@ -85,7 +87,7 @@ public final class ModStats {
      * 事件被取消（未真正破坏）时也不计入。一次破坏只触发一次该事件，不会重复累计。</p>
      */
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
-        if (event.isCanceled() || !(event.getLevel() instanceof ServerLevel)) {
+        if (event.isCanceled() || event instanceof DroneShaftBreakEvent || !(event.getLevel() instanceof ServerLevel)) {
             return;
         }
         if (!(event.getPlayer() instanceof ServerPlayer player) || player instanceof FakePlayer) {

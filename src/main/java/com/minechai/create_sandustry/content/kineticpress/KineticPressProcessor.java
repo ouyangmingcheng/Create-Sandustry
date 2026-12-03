@@ -5,10 +5,10 @@ import java.util.Collections;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Optional;
 
 import com.minechai.create_sandustry.infrastructure.config.ModConfigs;
 import com.minechai.create_sandustry.registry.ModRecipeTypes;
+import com.simibubi.create.AllDataComponents;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
 /** Server state machine with up to 16 independent concurrent processing tasks per batch. */
 public final class KineticPressProcessor {
@@ -152,16 +153,19 @@ public final class KineticPressProcessor {
                 continue;
             }
 
-            RecipeHolder<KineticPressRecipe> holder = findRecipe(level, stack);
-            if (holder == null) {
+            MatchedRecipe match = findRecipe(level, stack);
+            if (match == null) {
                 continue;
             }
-            KineticPressRecipe recipe = holder.value();
+            KineticPressRecipe recipe = match.recipe();
             int energyCost = recipe.calculateEnergyCost(blockEntity.getWorkingHeight(),
                     ModConfigs.KINETIC_PRESS_EXTRA_ENERGY_PER_HEIGHT.get());
 
-            if (!blockEntity.hasEnergy(energyCost)
-                    || !canReserveOutputCapacity(recipe)) {
+            if (!blockEntity.hasEnergy(energyCost)) {
+                continue;
+            }
+            List<ItemStack> maximumOutputs = match.maximumIndependentOutputs();
+            if (!canReserveOutputCapacity(match, maximumOutputs)) {
                 continue;
             }
 
@@ -170,19 +174,22 @@ public final class KineticPressProcessor {
             ActiveTask task = new ActiveTask();
             task.id = nextTaskId;
             task.inputItem = stack.copy();
-            task.recipeId = holder.id();
+            task.recipeId = match.id();
             task.progress = 0;
             task.totalTime = Math.max(1, recipe.processingTime());
             task.workingHeight = blockEntity.getWorkingHeight();
             task.energyCost = energyCost;
             task.requiredHeight = recipe.requiredHeight();
             task.baseEnergy = recipe.baseEnergy();
-            task.maximumOutputs.addAll(recipe.getMaximumOutputStacks());
-            for (ItemStack result : recipe.rollResults(level.random)) {
+            task.maximumOutputs.addAll(maximumOutputs);
+            if (match.assembly() != null) {
+                ItemStack result = match.assembly().advance(level.random);
                 if (!result.isEmpty()) {
-                    task.rolledResults.add(result.copy());
+                    task.maximumOutputs.add(result);
+                    task.rolledResults.add(result);
                 }
             }
+            task.rolledResults.addAll(recipe.rollIndependentOutputs(level.random, match.firstIndependentOutput()));
 
             // Server-thread commit: removeOne has no callbacks and activeTasks
             // has space preallocated for all 16 tasks. No recipe code, random
@@ -205,13 +212,23 @@ public final class KineticPressProcessor {
         return started;
     }
 
-    private boolean canReserveOutputCapacity(KineticPressRecipe recipe) {
+    private boolean canReserveOutputCapacity(MatchedRecipe match, List<ItemStack> maximumOutputs) {
         List<ItemStack> reserved = new ArrayList<>(pendingOutputs);
         for (ActiveTask task : activeTasks) {
             reserved.addAll(task.maximumOutputs);
         }
-        reserved.addAll(recipe.getMaximumOutputStacks());
-        return outputHandler.canAcceptAll(reserved);
+        reserved.addAll(maximumOutputs);
+        if (match.assembly() == null) {
+            return outputHandler.canAcceptAll(reserved);
+        }
+        for (ItemStack possible : match.assembly().possibleOutputs()) {
+            reserved.add(possible);
+            if (!outputHandler.canAcceptAll(reserved)) {
+                return false;
+            }
+            reserved.removeLast();
+        }
+        return true;
     }
 
     private boolean hasProcessableInput(Level level) {
@@ -224,7 +241,7 @@ public final class KineticPressProcessor {
         return false;
     }
 
-    private RecipeHolder<KineticPressRecipe> findRecipe(Level level, ItemStack stack) {
+    private @Nullable MatchedRecipe findRecipe(Level level, ItemStack stack) {
         // RecipeManager replaces its immutable byName map on reload and replaceRecipes.
         // ImmutableMap caches its values view, so this token is stable between reloads.
         Collection<RecipeHolder<?>> recipes = level.getRecipeManager().getRecipes();
@@ -235,17 +252,36 @@ public final class KineticPressProcessor {
         for (CachedRecipe cached : recipeCache) {
             if (ItemStack.isSameItemSameComponents(cached.sample(), stack)) return cached.recipe();
         }
-        SingleRecipeInput input = new SingleRecipeInput(stack.copyWithCount(1));
+        ItemStack input = stack.copyWithCount(1);
         recipeLookupCount++;
-        Optional<RecipeHolder<KineticPressRecipe>> recipe =
-                level.getRecipeManager().getRecipeFor(ModRecipeTypes.KINETIC_PRESSING.get(), input, level);
-        RecipeHolder<KineticPressRecipe> result = recipe.orElse(null);
+        KineticPressAssembly assembly = KineticPressAssembly.find(level, input);
+        MatchedRecipe result = null;
+        if (assembly != null) {
+            result = new MatchedRecipe(assembly.id(), assembly.recipe(), assembly);
+        } else if (!input.has(AllDataComponents.SEQUENCED_ASSEMBLY)) {
+            var holder = level.getRecipeManager()
+                    .getRecipeFor(ModRecipeTypes.KINETIC_PRESSING.get(), new SingleRecipeInput(input), level)
+                    .orElse(null);
+            if (holder != null) {
+                result = new MatchedRecipe(holder.id(), holder.value(), null);
+            }
+        }
         if (recipeCache.size() >= 64) recipeCache.removeFirst();
-        recipeCache.add(new CachedRecipe(stack.copyWithCount(1), result));
+        recipeCache.add(new CachedRecipe(input, result));
         return result;
     }
 
-    private record CachedRecipe(ItemStack sample, RecipeHolder<KineticPressRecipe> recipe) {}
+    private record MatchedRecipe(ResourceLocation id, KineticPressRecipe recipe, @Nullable KineticPressAssembly assembly) {
+        int firstIndependentOutput() {
+            return assembly == null ? 0 : 1;
+        }
+
+        List<ItemStack> maximumIndependentOutputs() {
+            return recipe.getMaximumOutputStacks(firstIndependentOutput());
+        }
+    }
+
+    private record CachedRecipe(ItemStack sample, @Nullable MatchedRecipe recipe) {}
 
     public void invalidateRecipeCache() {
         recipeCache.clear();
@@ -375,12 +411,12 @@ public final class KineticPressProcessor {
         for (int slot = 0; slot < inputHandler.getSlots(); slot++) {
             ItemStack stack = inputHandler.getInternal(slot);
             if (stack.isEmpty()) continue;
-            RecipeHolder<KineticPressRecipe> holder = findRecipe(level, stack);
-            if (holder == null) continue;
+            MatchedRecipe match = findRecipe(level, stack);
+            if (match == null) continue;
             valid = true;
-            int cost = holder.value().calculateEnergyCost(blockEntity.getWorkingHeight(),
+            int cost = match.recipe().calculateEnergyCost(blockEntity.getWorkingHeight(),
                     ModConfigs.KINETIC_PRESS_EXTRA_ENERGY_PER_HEIGHT.get());
-            outputBlocked |= !canReserveOutputCapacity(holder.value());
+            outputBlocked |= !canReserveOutputCapacity(match, match.maximumIndependentOutputs());
             overCapacity |= cost > KineticPressBlockEntity.MAX_ENERGY;
             energyBlocked |= !blockEntity.hasEnergy(cost);
         }
@@ -430,9 +466,9 @@ public final class KineticPressProcessor {
         for (int slot = 0; slot < inputHandler.getSlots(); slot++) {
             ItemStack stack = inputHandler.getInternal(slot);
             if (stack.isEmpty()) continue;
-            RecipeHolder<KineticPressRecipe> holder = findRecipe(level, stack);
-            if (holder == null) continue;
-            KineticPressRecipe recipe = holder.value();
+            MatchedRecipe match = findRecipe(level, stack);
+            if (match == null) continue;
+            KineticPressRecipe recipe = match.recipe();
             int cost = recipe.calculateEnergyCost(blockEntity.getWorkingHeight(),
                     ModConfigs.KINETIC_PRESS_EXTRA_ENERGY_PER_HEIGHT.get());
             if (!found || cost < required) {

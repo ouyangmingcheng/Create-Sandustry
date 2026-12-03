@@ -103,6 +103,26 @@ public final class ModRecipeTypes {
     public static final DeferredHolder<RecipeSerializer<?>, KineticPressRecipeSerializer>
             KINETIC_PRESSING_SERIALIZER = RECIPE_SERIALIZERS.register("pressing",
                     KineticPressRecipeSerializer::new);
+
+    public static final IRecipeTypeInfo KINETIC_PRESSING_INFO = new IRecipeTypeInfo() {
+        @Override
+        public ResourceLocation getId() {
+            return KineticPressRecipeType.ID;
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public <T extends RecipeSerializer<?>> T getSerializer() {
+            return (T) KINETIC_PRESSING_SERIALIZER.get();
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public <I extends RecipeInput, R extends Recipe<I>> RecipeType<R> getType() {
+            return (RecipeType<R>) KINETIC_PRESSING.get();
+        }
+    };
+
     public static final IRecipeTypeInfo RANDOM_SAPLING_MIXING_INFO = new IRecipeTypeInfo() {
         @Override
         public ResourceLocation getId() {

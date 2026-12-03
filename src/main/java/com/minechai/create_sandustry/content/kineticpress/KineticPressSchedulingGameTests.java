@@ -4,22 +4,32 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+import com.google.gson.JsonParser;
 import com.minechai.create_sandustry.CreateSandustry;
 import com.minechai.create_sandustry.registry.ModBlocks;
 import com.minechai.create_sandustry.registry.ModItems;
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.AllDataComponents;
+import com.simibubi.create.AllItems;
+import com.simibubi.create.AllRecipeTypes;
+import com.simibubi.create.content.kinetics.press.PressingRecipe;
+import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
+import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe.SequencedAssembly;
 
+import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -31,6 +41,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class KineticPressSchedulingGameTests {
     private static final BlockPos BASE = new BlockPos(1, 1, 1);
+    private static final ResourceLocation ASSEMBLY_ID =
+            ResourceLocation.fromNamespaceAndPath(CreateSandustry.MODID, "kinetic_press_assembly_fixture");
 
     private KineticPressSchedulingGameTests() {}
 
@@ -109,6 +121,125 @@ public final class KineticPressSchedulingGameTests {
                     "Mixed batch must settle exact results and release its lock without extra FE");
         });
         h.succeed();
+    }
+
+    @GameTest(template = "steam_whistle_empty", templateNamespace = CreateSandustry.MODID, timeoutTicks = 20)
+    public static void gravityPressHandsOffAssemblyAndKeepsParallelProgressSeparate(GameTestHelper h) {
+        withRecipes(h, List.of(assembly(h), recipe("fallback", AllItems.INCOMPLETE_PRECISION_MECHANISM.get(),
+                Items.STICK, 1, 1, 1, 0)), press -> {
+            var processor = press.getProcessor();
+            press.receiveEnergy(1000, false);
+            h.assertTrue(press.getInputHandler().insertItem(0, new ItemStack(Items.CARROT), false).isEmpty(),
+                    "The press must accept the starting material of an assembly");
+            ticks(press, KineticPressProcessor.INPUT_IDLE_TICKS + 3);
+            ItemStack intermediate = press.getOutputHandler().extractInternal(0, 1);
+            h.assertTrue(hasAssemblyStep(intermediate, 1) && press.getEnergyStored() == 900,
+                    "The first step must produce one intermediate and charge the step's FE");
+            h.assertTrue(!processor.matchesInput(intermediate) && !processor.matchesInput(assemblyItemAt(6)),
+                    "A different machine's step and a stale completed step must not use standalone pressing");
+
+            var level = h.getLevel();
+            ItemStack next = SequencedAssemblyRecipe.getRecipe(level, intermediate,
+                            AllRecipeTypes.PRESSING.getType(), PressingRecipe.class)
+                    .orElseThrow().value().rollResults(level.random).getFirst();
+            h.assertTrue(hasAssemblyStep(next, 2), "Create's mechanical press must accept the intermediate");
+            press.getInputHandler().insertItem(0, next, false);
+            press.getInputHandler().insertItem(1, new ItemStack(Items.CARROT), false);
+            ticks(press, KineticPressProcessor.INPUT_IDLE_TICKS);
+            h.assertTrue(processor.getActiveTaskCount() == 2 && press.getEnergyStored() == 600,
+                    "Different steps of one assembly must schedule independently");
+            ticks(press, 5);
+            h.assertTrue(hasAssemblyStep(press.getOutputHandler().getStackInSlot(0), 1)
+                            && hasAssemblyStep(press.getOutputHandler().getStackInSlot(1), 3)
+                            && outputCount(press, Items.GOLD_NUGGET) == 2,
+                    "Each input must advance its own progress and roll only its own byproducts");
+            h.assertTrue(processor.matchesInput(assemblyItemAt(3)), "The second loop must return to the first step");
+        });
+        h.succeed();
+    }
+
+    @GameTest(template = "steam_whistle_empty", templateNamespace = CreateSandustry.MODID, timeoutTicks = 20)
+    public static void finalAssemblyStepReservesOneWeightedResultAndKeepsTheRollOnReload(GameTestHelper h) {
+        withRecipes(h, List.of(assembly(h)), press -> {
+            var processor = press.getProcessor();
+            var outputs = press.getOutputHandler();
+            for (int slot = 0; slot < outputs.getSlots() - 1; slot++) {
+                outputs.setStackInSlot(slot, new ItemStack(Items.STONE, 64));
+            }
+            outputs.setStackInSlot(outputs.getSlots() - 1, new ItemStack(Items.GOLD_NUGGET, 62));
+            press.receiveEnergy(500, false);
+            h.assertTrue(press.getInputHandler().insertItem(0, assemblyItemAt(5), false).isEmpty(),
+                    "The final assembly input must enter the queue");
+            ticks(press, KineticPressProcessor.INPUT_IDLE_TICKS);
+            h.assertTrue(processor.getRunState() == KineticPressProcessor.RunState.WAITING_OUTPUT
+                            && processor.getInputCount() == 1 && press.getEnergyStored() == 500,
+                    "Final output backpressure must keep the item and FE unspent");
+            outputs.extractInternal(0, 64);
+            processor.tick();
+            h.assertTrue(processor.getActiveTaskCount() == 1 && press.getEnergyStored() == 300,
+                    "One free slot must be enough for mutually exclusive assembly results");
+
+            var registries = h.getLevel().registryAccess();
+            var saved = press.saveWithoutMetadata(registries);
+            var product = saved.getList("ActiveTasks", Tag.TAG_COMPOUND).getCompound(0)
+                    .getList("RolledResults", Tag.TAG_COMPOUND).getCompound(0);
+            ItemStack expected = ItemStack.parseOptional(registries, product);
+            h.assertTrue((expected.is(Items.DIAMOND) || expected.is(Items.EMERALD))
+                            && !expected.has(AllDataComponents.SEQUENCED_ASSEMBLY),
+                    "The final output must come from the parent result pool");
+            press.loadWithComponents(saved, registries);
+            press.requestStructureCheck();
+            ticks(press, 5);
+            h.assertTrue(ItemStack.matches(expected, outputs.getStackInSlot(0))
+                            && outputCount(press, Items.GOLD_NUGGET) == 64 && press.getEnergyStored() == 300,
+                    "Reload must retain the chosen output and produce each byproduct once");
+        });
+        h.succeed();
+    }
+
+    private static RecipeHolder<?> assembly(GameTestHelper h) {
+        var json = JsonParser.parseString("""
+                {
+                  "type": "create:sequenced_assembly",
+                  "ingredient": {"item": "minecraft:carrot"},
+                  "transitional_item": {"id": "create:incomplete_precision_mechanism"},
+                  "sequence": [
+                    {
+                      "type": "createsandustry:pressing",
+                      "ingredient": {"item": "create:incomplete_precision_mechanism"},
+                      "results": [{"item": "create:incomplete_precision_mechanism"}],
+                      "processing_time": 3, "required_height": 3, "base_energy": 100
+                    },
+                    {
+                      "type": "create:pressing",
+                      "ingredients": [{"item": "create:incomplete_precision_mechanism"}],
+                      "results": [{"id": "create:incomplete_precision_mechanism"}]
+                    },
+                    {
+                      "type": "createsandustry:pressing",
+                      "ingredient": {"item": "create:incomplete_precision_mechanism"},
+                      "results": [{"item": "create:incomplete_precision_mechanism"}, {"item": "minecraft:gold_nugget", "count": 2}],
+                      "processing_time": 5, "required_height": 3, "base_energy": 200
+                    }
+                  ],
+                  "results": [{"id": "minecraft:diamond"}, {"id": "minecraft:emerald"}],
+                  "loops": 2
+                }
+                """);
+        var ops = RegistryOps.create(JsonOps.INSTANCE, h.getLevel().registryAccess());
+        return new RecipeHolder<>(ASSEMBLY_ID, Recipe.CODEC.parse(ops, json).getOrThrow());
+    }
+
+    private static ItemStack assemblyItemAt(int step) {
+        ItemStack item = AllItems.INCOMPLETE_PRECISION_MECHANISM.asStack();
+        item.set(AllDataComponents.SEQUENCED_ASSEMBLY, new SequencedAssembly(ASSEMBLY_ID, step, step / 6F));
+        return item;
+    }
+
+    private static boolean hasAssemblyStep(ItemStack stack, int step) {
+        return stack.is(AllItems.INCOMPLETE_PRECISION_MECHANISM.get())
+                && new SequencedAssembly(ASSEMBLY_ID, step, step / 6F)
+                        .equals(stack.get(AllDataComponents.SEQUENCED_ASSEMBLY));
     }
 
     @GameTest(template = "steam_whistle_empty", templateNamespace = CreateSandustry.MODID, timeoutTicks = 20)

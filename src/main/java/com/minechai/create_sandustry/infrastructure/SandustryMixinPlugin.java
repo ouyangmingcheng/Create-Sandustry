@@ -17,6 +17,7 @@ public final class SandustryMixinPlugin implements IMixinConfigPlugin, IMixinErr
     private static final String CONFIG_NAME = "createsandustry.mixins.json";
     private static final String COMPAT_PACKAGE = "com.minechai.create_sandustry.mixin.compat.";
     private static final String SABLE_PACKAGE = COMPAT_PACKAGE + "sable.";
+    private static final String DRONE_PACKAGE = COMPAT_PACKAGE + "createstuffadditions.drone.";
 
     private boolean sablePresent;
 
@@ -29,6 +30,9 @@ public final class SandustryMixinPlugin implements IMixinConfigPlugin, IMixinErr
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.startsWith(DRONE_PACKAGE)) {
+            return DroneShaftSupport.isAvailable() && isClassPresent(targetClassName);
+        }
         if (mixinClassName.startsWith(SABLE_PACKAGE)) {
             return sablePresent;
         }
@@ -60,6 +64,7 @@ public final class SandustryMixinPlugin implements IMixinConfigPlugin, IMixinErr
         if (config != null && CONFIG_NAME.equals(config.getName()) && mixin != null
                 && mixin.getClassName().startsWith(COMPAT_PACKAGE)
                 && !mixin.getClassName().startsWith(SABLE_PACKAGE)
+                && !mixin.getClassName().startsWith(DRONE_PACKAGE)
                 && action == ErrorAction.ERROR) {
             return ErrorAction.WARN;
         }

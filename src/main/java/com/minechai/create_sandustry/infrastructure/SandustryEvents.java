@@ -14,6 +14,7 @@ import com.minechai.create_sandustry.compat.create.RocketPotatoIntegration;
 import com.minechai.create_sandustry.compat.create.SandSwordDeployerEvents;
 import com.minechai.create_sandustry.compat.createstuffadditions.BrassArmorFlorinolCompat;
 import com.minechai.create_sandustry.compat.createstuffadditions.CreateStuffAdditionsDiggingCompat;
+import com.minechai.create_sandustry.compat.createstuffadditions.DroneShaftMining;
 import com.minechai.create_sandustry.compat.createstuffadditions.PortableDrillFlorinolCompat;
 import com.minechai.create_sandustry.content.florinolsoil.FlorinolSoilEvents;
 import com.minechai.create_sandustry.content.mooncrystal.MoonCrystalDepotEvents;
@@ -70,6 +71,9 @@ public final class SandustryEvents {
         // Create: Stuff 'N Additions Digging 附魔兼容铲子可挖掘方块。
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, PortableDrillFlorinolCompat::onBlockBreak);
         NeoForge.EVENT_BUS.addListener(CreateStuffAdditionsDiggingCompat::onBlockBreak);
+        if (DroneShaftSupport.isAvailable()) {
+            DroneShaftMining.register();
+        }
         // 弗洛林电池工具绑定：右键总控绑定，Shift+右键解绑，Tooltip 显示绑定信息。
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, FlorinolToolBindingEvents::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, FlorinolToolBindingEvents::onRightClickItem);

@@ -1,5 +1,7 @@
 package com.minechai.create_sandustry.content.goldenselection;
 
+import com.minechai.create_sandustry.compat.createstuffadditions.DroneShaftBreakEvent;
+
 import com.minechai.create_sandustry.registry.ModMobEffects;
 import com.minechai.create_sandustry.infrastructure.config.ModConfigs;
 import com.minechai.create_sandustry.content.goldenselection.ItemStackGoldAccess;
@@ -36,7 +38,7 @@ public final class GoldenSelectionEffectEvents {
     }
 
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
-        if (!(event.getPlayer() instanceof ServerPlayer player)) {
+        if (event instanceof DroneShaftBreakEvent || !(event.getPlayer() instanceof ServerPlayer player)) {
             return;
         }
         if (player.getAbilities().instabuild) {
