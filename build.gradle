@@ -230,7 +230,9 @@ dependencies {
     // Create Stuff 'N Additions 2.1.4.b for NeoForge 1.21.1.
     // compileOnly exposes its optional API; localRuntime is development-only.
     compileOnly "maven.modrinth:create-stuff-additions:${create_stuff_additions_version}"
-    localRuntime "maven.modrinth:create-stuff-additions:${create_stuff_additions_version}"
+    if (!providers.gradleProperty('withoutCreateStuffAdditions').isPresent()) {
+        localRuntime "maven.modrinth:create-stuff-additions:${create_stuff_additions_version}"
+    }
 
     compileOnly "maven.modrinth:nvQzSEkH:eYz2YBGT" // Jade 15.10.6 (NeoForge 1.21.1)
     localRuntime "maven.modrinth:nvQzSEkH:eYz2YBGT"

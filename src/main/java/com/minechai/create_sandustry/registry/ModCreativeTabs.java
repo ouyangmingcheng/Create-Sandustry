@@ -57,7 +57,7 @@ public final class ModCreativeTabs {
                 ModItems.GOLDEN_EXPERIENCE_BLOCK.get(),
                 ModItems.SAND_HEART.get(),
                 ModItems.GOLDEN_HEART.get(),
-                ModItems.SAND_SOUL.get(),
+                ModItems.SOUL_RESIDUE.get(),
                 ModItems.SAND_BALL.get(),
                 ModItems.SAND_SWORD.get(),
                 ModItems.SAND_MASTER_SWORD.get(),

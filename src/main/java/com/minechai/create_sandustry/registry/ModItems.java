@@ -22,6 +22,7 @@ import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BrushItem;
 import net.minecraft.world.item.BucketItem;
@@ -240,8 +241,7 @@ public static final DeferredItem<com.minechai.create_sandustry.content.experienc
             "sand_sword_broken",
             properties -> new BrokenSandSwordItem(BrokenSandSwordItem.applyProperties(properties)));
 
-    /** 沙之魂：暂无用途的独立物品。 */
-    public static final DeferredItem<Item> SAND_SOUL = ITEMS.registerSimpleItem("sand_soul");
+    public static final DeferredItem<Item> SOUL_RESIDUE = ITEMS.registerSimpleItem("soul_residue");
     public static final DeferredItem<Item> RESIDUE = ITEMS.registerSimpleItem("residue");
     public static final DeferredItem<MysteriousLumpItem> MYSTERIOUS_LUMP = ITEMS.registerItem("mysterious_lump", MysteriousLumpItem::new);
     public static final DeferredItem<BucketItem> FLORINOL_BUCKET = ITEMS.registerItem(
@@ -276,6 +276,8 @@ public static final DeferredItem<com.minechai.create_sandustry.content.experienc
             ModBlocks.GOLDEN_FARMLAND);
 
     public static void register(IEventBus eventBus) {
+        ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(CreateSandustry.MODID, "sand_soul"),
+                SOUL_RESIDUE.getId());
         ITEMS.register(eventBus);
     }
 
