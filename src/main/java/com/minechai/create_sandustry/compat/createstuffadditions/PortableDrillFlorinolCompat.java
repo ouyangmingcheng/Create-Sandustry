@@ -40,7 +40,8 @@ public final class PortableDrillFlorinolCompat {
                     ResourceLocation.fromNamespaceAndPath("create_sa", "chunk_eater"));
 
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
-        if (event.isCanceled() || !(event.getPlayer() instanceof ServerPlayer player)) {
+        if (event.isCanceled() || event instanceof DroneShaftBreakEvent
+                || !(event.getPlayer() instanceof ServerPlayer player)) {
             return;
         }
         if (player.getAbilities().instabuild) {

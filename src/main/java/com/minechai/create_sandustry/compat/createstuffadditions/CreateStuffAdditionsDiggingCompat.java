@@ -45,7 +45,8 @@ public final class CreateStuffAdditionsDiggingCompat {
     private static final int FLUID_COST = 10;
 
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
-        if (event.isCanceled() || !(event.getPlayer() instanceof ServerPlayer player)) {
+        if (event.isCanceled() || event instanceof DroneShaftBreakEvent
+                || !(event.getPlayer() instanceof ServerPlayer player)) {
             return;
         }
         if (player.getAbilities().instabuild || player.isShiftKeyDown()) {
