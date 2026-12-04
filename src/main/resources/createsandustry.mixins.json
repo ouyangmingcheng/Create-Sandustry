@@ -44,6 +44,7 @@
     "KineticStressAccessor",
     "ServerLevelTimeLockMixin",
     "LevelDaytimeMixin",
+    "MultiNoiseBiomeSourceMixin",
     "compat.kaleidoscope.KaleidoscopeQualityUtilsMixin",
     "compat.kaleidoscope.KaleidoscopePotBlockEntityMixin",
     "compat.poopsky.FecalIncontinenceEffectMixin",
