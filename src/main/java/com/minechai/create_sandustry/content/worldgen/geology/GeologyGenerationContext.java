@@ -1,6 +1,7 @@
 package com.minechai.create_sandustry.content.worldgen.geology;
 
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -19,7 +20,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 /**
  * 单条规则的区块内生成上下文。
  *
- * <p>所有坐标都被限制在触发 Feature 的当前区块内，读取和写入均不会请求邻区块。</p>
+ * <p>写入限制在当前区块。环境探测可读取世界生成区域中已可用的相邻区块。</p>
  */
 public final class GeologyGenerationContext {
     private final WorldGenLevel level;
@@ -30,9 +31,12 @@ public final class GeologyGenerationContext {
     private final int chunkMaxZ;
     private final int minY;
     private final int maxY;
+    private final Predicate<BlockPos> replacementArea;
     private int remainingChecks;
 
-    public GeologyGenerationContext(WorldGenLevel level, RandomSource random, int chunkX, int chunkZ, int maxChecks) {
+    public GeologyGenerationContext(
+            WorldGenLevel level, RandomSource random, int chunkX, int chunkZ, int maxChecks,
+            Predicate<BlockPos> replacementArea) {
         this.level = level;
         this.random = random;
         this.chunkMinX = chunkX << 4;
@@ -41,6 +45,7 @@ public final class GeologyGenerationContext {
         this.chunkMaxZ = this.chunkMinZ + 15;
         this.minY = level.getMinBuildHeight();
         this.maxY = level.getMaxBuildHeight() - 1;
+        this.replacementArea = replacementArea;
         this.remainingChecks = maxChecks;
     }
 
@@ -90,11 +95,15 @@ public final class GeologyGenerationContext {
                 && y >= minY && y <= maxY;
     }
 
+    public boolean canReplaceAt(BlockPos pos) {
+        return contains(pos.getX(), pos.getY(), pos.getZ()) && replacementArea.test(pos);
+    }
+
     /**
      * 只读检查目标区块是否已在当前世界生成区域缓存中，不触发区块加载。
      */
     public boolean canRead(BlockPos pos) {
-        return level.hasChunk(
+        return pos.getY() >= minY && pos.getY() <= maxY && level.hasChunk(
                 SectionPos.blockToSectionCoord(pos.getX()),
                 SectionPos.blockToSectionCoord(pos.getZ()));
     }
@@ -111,7 +120,7 @@ public final class GeologyGenerationContext {
      * 替换前重新读取并校验当前方块，防止并行生成或其他 Feature 改变目标方块后误写。
      */
     public boolean replaceIfAllowed(BlockPos pos, Set<Block> allowedTargets, Block replacement) {
-        if (!contains(pos.getX(), pos.getY(), pos.getZ())) {
+        if (!canReplaceAt(pos)) {
             return false;
         }
 
@@ -123,15 +132,14 @@ public final class GeologyGenerationContext {
             return false;
         }
 
-        level.setBlock(pos, replacement.defaultBlockState(), 2);
-        return true;
+        return level.setBlock(pos, replacement.defaultBlockState(), 2);
     }
 
     /**
      * 精确单方块映射重载，避免矿石逐块替换时创建临时 Set。
      */
     public boolean replaceIfAllowed(BlockPos pos, Block allowedTarget, Block replacement) {
-        if (!contains(pos.getX(), pos.getY(), pos.getZ())) {
+        if (!canReplaceAt(pos)) {
             return false;
         }
 
@@ -143,8 +151,7 @@ public final class GeologyGenerationContext {
             return false;
         }
 
-        level.setBlock(pos, replacement.defaultBlockState(), 2);
-        return true;
+        return level.setBlock(pos, replacement.defaultBlockState(), 2);
     }
 
     /**

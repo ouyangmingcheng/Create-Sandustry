@@ -13,6 +13,7 @@ import com.minechai.create_sandustry.content.livingsand.LivingSandItem;
 import com.minechai.create_sandustry.content.sandsword.BrokenSandSwordItem;
 import com.minechai.create_sandustry.content.sandmastersword.BrokenSandMasterSwordItem;
 import com.minechai.create_sandustry.CreateSandustry;
+import com.minechai.create_sandustry.content.goldmechanism.GoldPartItem;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 
 import java.util.Collections;
@@ -90,6 +91,9 @@ public static final DeferredItem<com.minechai.create_sandustry.content.experienc
     /** 月跃石板：使用新母图粉紫渐变动画的完成品。 */
     public static final DeferredItem<Item> MOONHOP_BOARD = ITEMS.registerSimpleItem("moonhop_board");
 
+    public static final DeferredItem<Item> GOLD_MECHANISM = ITEMS.registerSimpleItem("gold_mechanism");
+    public static final DeferredItem<GoldPartItem> INCOMPLETE_GOLD_MECHANISM = ITEMS.registerItem(
+            "incomplete_gold_mechanism", GoldPartItem::new);
     public static final DeferredItem<Item> GRAVITY_MECHANISM = ITEMS.registerSimpleItem("gravity_mechanism");
 
     /** Create supplies the native progress bar; the recipe supplies the native assembly tooltip. */

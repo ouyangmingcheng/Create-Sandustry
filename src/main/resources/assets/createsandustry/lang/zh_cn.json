@@ -1,4 +1,12 @@
 {
+  "item.createsandustry.gold_mechanism": "金构件",
+  "item.createsandustry.incomplete_gold_mechanism": "精密构件中的精密构件",
+  "tooltip.createsandustry.gold_part.value": "零件数值：%s",
+  "tooltip.createsandustry.gold_part.no_progress": "组装进度：无",
+  "tooltip.createsandustry.gold_part.material": "仅可作为安装零件",
+  "tooltip.createsandustry.gold_part.next": "下一步安装所需数值：%s",
+  "tooltip.createsandustry.gold_part.addition": "横向加法",
+  "tooltip.createsandustry.gold_part.subtraction": "纵向减法",
   "message.createsandustry.drone.mode_shaft": "工作模式：竖井采掘。松开潜行键后右键启动或召回。",
   "message.createsandustry.drone.mode_manual": "工作模式：普通遥控。",
   "message.createsandustry.drone.choose": "附近有多台钻头无人机。请手持控制器潜行并右键选中一台。",

@@ -1,5 +1,6 @@
 package com.minechai.create_sandustry.client;
 
+import com.minechai.create_sandustry.content.goldmechanism.client.GoldPartDisplay;
 import com.minechai.create_sandustry.content.archaeology.client.GoldenBrushModels;
 import com.minechai.create_sandustry.compat.kaleidoscope.client.GoldenKitchenShovelModels;
 import com.minechai.create_sandustry.compat.kaleidoscope.client.GoldenWokSpark;
@@ -32,6 +33,7 @@ public final class SandustryClient {
         SandCasingClient.register(modEventBus);
         ThermalBufferItemProperties.register(modEventBus);
         GoldenSelectionEffectRenderer.register(modEventBus);
+        GoldPartDisplay.register(modEventBus);
         MoonhopBoardItemDecorator.register(modEventBus);
         MoonhopBlockClient.register(modEventBus);
         // 剑气实体渲染器。

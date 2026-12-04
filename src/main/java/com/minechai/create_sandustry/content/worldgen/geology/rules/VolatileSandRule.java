@@ -40,8 +40,10 @@ public final class VolatileSandRule implements GeologyRuleProcessor {
             return false;
         }
 
-        VolatileHeatMap heatMap = replaceSand
-                ? VolatileHeatMap.build(context, settings.includeMagmaBlocks())
+        NearbyBlockCounts heat = replaceSand
+                ? new NearbyBlockCounts(context, settings.horizontalRadius(), context.minY(), context.maxY(),
+                        state -> state.getFluidState().is(FluidTags.LAVA)
+                                || (settings.includeMagmaBlocks() && state.is(Blocks.MAGMA_BLOCK)))
                 : null;
         CandidateSampler sandSampler = new CandidateSampler(replaceSand ? settings.maxReplacements() : 0);
         CandidateSampler stoneSampler = new CandidateSampler(
@@ -62,15 +64,14 @@ public final class VolatileSandRule implements GeologyRuleProcessor {
                     boolean canReplaceAsSand = replaceSand && settings.targets().contains(state.getBlock());
                     boolean canReplaceAsStone = replaceStone
                             && settings.lavaLakeStoneTargets().contains(state.getBlock());
-                    if (!canReplaceAsSand && !canReplaceAsStone) {
+                    if ((!canReplaceAsSand && !canReplaceAsStone) || !context.canReplaceAt(candidate)) {
                         continue;
                     }
 
                     if (canReplaceAsStone && touchesLava(context, candidate, probe)) {
                         stoneSampler.offer(candidate, context.random());
                     }
-                    if (canReplaceAsSand && heatMap != null
-                            && heatMap.hasEnoughHeat(context, candidate, settings)) {
+                    if (canReplaceAsSand && heat != null && hasEnoughHeat(heat, candidate, settings)) {
                         sandSampler.offer(candidate, context.random());
                     }
                 }
@@ -111,103 +112,13 @@ public final class VolatileSandRule implements GeologyRuleProcessor {
         return false;
     }
 
-    /**
-     * 当前区块的三维热源前缀表。构造时只读取当前区块一次，
-     * 后续每个候选方块的热源数量查询为 O(1)，避免大量硬化沙候选耗尽扫描预算。
-     */
-    private static final class VolatileHeatMap {
-        private static final int SIZE_X = 16;
-        private static final int SIZE_Z = 16;
-
-        private final int sizeY;
-        private final int[] prefix;
-        private final int minY;
-
-        private VolatileHeatMap(int sizeY, int[] prefix, int minY) {
-            this.sizeY = sizeY;
-            this.prefix = prefix;
-            this.minY = minY;
-        }
-
-        static VolatileHeatMap build(GeologyGenerationContext context, boolean includeMagmaBlocks) {
-            int sizeY = context.maxY() - context.minY() + 1;
-            int strideY = SIZE_Z + 1;
-            int strideX = (sizeY + 1) * strideY;
-            int[] prefix = new int[(SIZE_X + 1) * strideX];
-            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-
-            for (int y = 0; y < sizeY; y++) {
-                for (int x = 0; x < SIZE_X; x++) {
-                    for (int z = 0; z < SIZE_Z; z++) {
-                        if (!context.consumeCheck()) {
-                            return null;
-                        }
-
-                        cursor.set(context.chunkMinX() + x, context.minY() + y, context.chunkMinZ() + z);
-                        BlockState state = context.level().getBlockState(cursor);
-                        if (state.getFluidState().is(FluidTags.LAVA)
-                                || (includeMagmaBlocks && state.is(Blocks.MAGMA_BLOCK))) {
-                            prefix[index(x + 1, y + 1, z + 1, strideX, strideY)] = 1;
-                        }
-                    }
-                }
-            }
-
-            for (int x = 1; x <= SIZE_X; x++) {
-                for (int y = 1; y <= sizeY; y++) {
-                    for (int z = 1; z <= SIZE_Z; z++) {
-                        int value = prefix[index(x, y, z, strideX, strideY)]
-                                + prefix[index(x - 1, y, z, strideX, strideY)]
-                                + prefix[index(x, y - 1, z, strideX, strideY)]
-                                + prefix[index(x, y, z - 1, strideX, strideY)]
-                                - prefix[index(x - 1, y - 1, z, strideX, strideY)]
-                                - prefix[index(x - 1, y, z - 1, strideX, strideY)]
-                                - prefix[index(x, y - 1, z - 1, strideX, strideY)]
-                                + prefix[index(x - 1, y - 1, z - 1, strideX, strideY)];
-                        prefix[index(x, y, z, strideX, strideY)] = value;
-                    }
-                }
-            }
-            return new VolatileHeatMap(sizeY, prefix, context.minY());
-        }
-
-        boolean hasEnoughHeat(
-                GeologyGenerationContext context,
-                BlockPos candidate,
-                VolatileSandSettings settings) {
-            int minX = Math.max(context.chunkMinX(), candidate.getX() - settings.horizontalRadius());
-            int maxX = Math.min(context.chunkMaxX(), candidate.getX() + settings.horizontalRadius());
-            int minZ = Math.max(context.chunkMinZ(), candidate.getZ() - settings.horizontalRadius());
-            int maxZ = Math.min(context.chunkMaxZ(), candidate.getZ() + settings.horizontalRadius());
-            int minWorldY = Math.max(context.minY(), candidate.getY() - settings.verticalRadius());
-            int maxWorldY = Math.min(context.maxY(), candidate.getY() + settings.verticalRadius());
-
-            int x1 = minX - context.chunkMinX();
-            int x2 = maxX - context.chunkMinX();
-            int z1 = minZ - context.chunkMinZ();
-            int z2 = maxZ - context.chunkMinZ();
-            int y1 = minWorldY - minY;
-            int y2 = maxWorldY - minY;
-            int strideY = SIZE_Z + 1;
-            int strideX = (sizeY + 1) * strideY;
-
-            int count = boxSum(x2 + 1, y2 + 1, z2 + 1, strideX, strideY)
-                    - boxSum(x1, y2 + 1, z2 + 1, strideX, strideY)
-                    - boxSum(x2 + 1, y1, z2 + 1, strideX, strideY)
-                    - boxSum(x2 + 1, y2 + 1, z1, strideX, strideY)
-                    + boxSum(x1, y1, z2 + 1, strideX, strideY)
-                    + boxSum(x1, y2 + 1, z1, strideX, strideY)
-                    + boxSum(x2 + 1, y1, z1, strideX, strideY)
-                    - boxSum(x1, y1, z1, strideX, strideY);
-            return count >= settings.minimumHeatBlocks();
-        }
-
-        private int boxSum(int x, int y, int z, int strideX, int strideY) {
-            return prefix[index(x, y, z, strideX, strideY)];
-        }
-
-        private static int index(int x, int y, int z, int strideX, int strideY) {
-            return x * strideX + y * strideY + z;
-        }
+    private static boolean hasEnoughHeat(
+            NearbyBlockCounts heat, BlockPos pos, VolatileSandSettings settings) {
+        int horizontal = settings.horizontalRadius();
+        int vertical = settings.verticalRadius();
+        return heat.count(
+                pos.getX() - horizontal, pos.getY() - vertical, pos.getZ() - horizontal,
+                pos.getX() + horizontal, pos.getY() + vertical, pos.getZ() + horizontal)
+                >= settings.minimumHeatBlocks();
     }
 }

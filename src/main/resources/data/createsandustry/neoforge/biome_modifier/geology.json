@@ -1,6 +1,6 @@
 {
   "type": "neoforge:add_features",
-  "biomes": "#minecraft:is_overworld",
+  "biomes": "#createsandustry:sandustry_deserts",
   "features": "createsandustry:geology",
   "step": "vegetal_decoration"
 }

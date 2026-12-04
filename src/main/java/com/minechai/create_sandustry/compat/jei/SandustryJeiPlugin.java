@@ -1,5 +1,9 @@
 package com.minechai.create_sandustry.compat.jei;
 
+import com.minechai.create_sandustry.content.goldmechanism.GoldParts;
+import mezz.jei.api.registration.ISubtypeRegistration;
+import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
+import mezz.jei.api.ingredients.subtypes.UidContext;
 import com.minechai.create_sandustry.registry.ModRecipeTypes;
 import com.minechai.create_sandustry.registry.ModItems;
 import java.util.List;
@@ -36,6 +40,20 @@ public final class SandustryJeiPlugin implements IModPlugin {
     private static final RecipeType<RecipeHolder<ConversionRecipe>> MYSTERY_CONVERSION =
             RecipeType.createRecipeHolderType(Create.asResource("mystery_conversion"));
 
+    @Override
+    public void registerItemSubtypes(ISubtypeRegistration registration) {
+        registration.registerSubtypeInterpreter(ModItems.INCOMPLETE_GOLD_MECHANISM.get(), new ISubtypeInterpreter<ItemStack>() {
+            @Override
+            public Object getSubtypeData(ItemStack stack, UidContext context) {
+                return GoldParts.value(stack);
+            }
+
+            @Override
+            public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
+                return Integer.toString(GoldParts.value(stack));
+            }
+        });
+    }
     private CreateRecipeCategory<RandomSaplingMixingRecipe> category;
     private CreateRecipeCategory<SiftingRecipe> siftingCategory;
     private CreateRecipeCategory<KineticPressRecipe> kineticPressCategory;

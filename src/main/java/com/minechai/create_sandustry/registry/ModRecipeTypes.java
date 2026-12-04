@@ -1,5 +1,7 @@
 package com.minechai.create_sandustry.registry;
 
+import com.minechai.create_sandustry.content.goldmechanism.GoldArithmeticRecipe;
+import com.minechai.create_sandustry.content.goldmechanism.GoldAssemblyRecipe;
 import com.minechai.create_sandustry.content.sifting.SiftingRecipe;
 import com.minechai.create_sandustry.content.kineticpress.KineticPressRecipe;
 import com.minechai.create_sandustry.content.kineticpress.KineticPressRecipeSerializer;
@@ -30,6 +32,10 @@ public final class ModRecipeTypes {
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, CreateSandustry.MODID);
 
+    public static final DeferredHolder<RecipeSerializer<?>, GoldArithmeticRecipe.Serializer> GOLD_ARITHMETIC =
+            RECIPE_SERIALIZERS.register("gold_arithmetic", GoldArithmeticRecipe.Serializer::new);
+    public static final DeferredHolder<RecipeSerializer<?>, GoldAssemblyRecipe.Serializer> GOLD_ASSEMBLY =
+            RECIPE_SERIALIZERS.register("gold_assembly", GoldAssemblyRecipe.Serializer::new);
     public static final ResourceLocation CAULDRON_CONVERSION_ID =
             ResourceLocation.fromNamespaceAndPath(CreateSandustry.MODID, "cauldron_conversion");
     public static final ResourceLocation RANDOM_SAPLING_MIXING_ID =

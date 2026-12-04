@@ -1,4 +1,12 @@
 {
+  "item.createsandustry.gold_mechanism": "Gold Mechanism",
+  "item.createsandustry.incomplete_gold_mechanism": "Precision Mechanism within a Precision Mechanism",
+  "tooltip.createsandustry.gold_part.value": "Part value: %s",
+  "tooltip.createsandustry.gold_part.no_progress": "Assembly progress: none",
+  "tooltip.createsandustry.gold_part.material": "Installation material only",
+  "tooltip.createsandustry.gold_part.next": "Next installation requires value %s",
+  "tooltip.createsandustry.gold_part.addition": "Horizontal addition",
+  "tooltip.createsandustry.gold_part.subtraction": "Vertical subtraction",
   "message.createsandustry.drone.mode_shaft": "Shaft mining mode. Release Sneak and use the controller to start or recall.",
   "message.createsandustry.drone.mode_manual": "Manual control mode.",
   "message.createsandustry.drone.choose": "Multiple drill drones are nearby. Sneak and use the controller on one to select it.",

@@ -95,13 +95,14 @@ final class StructureClusterSupport {
         }
 
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        Set<Block> targets = targetsAt(structures, settings, x, z);
         for (int y = topY; y >= bottomY; y--) {
             if (!context.consumeCheck()) {
                 return null;
             }
             cursor.set(x, y, z);
             BlockState state = context.level().getBlockState(cursor);
-            if (targetsAt(structures, settings, x, z).contains(state.getBlock())) {
+            if (targets.contains(state.getBlock()) && context.canReplaceAt(cursor)) {
                 return cursor.immutable();
             }
         }

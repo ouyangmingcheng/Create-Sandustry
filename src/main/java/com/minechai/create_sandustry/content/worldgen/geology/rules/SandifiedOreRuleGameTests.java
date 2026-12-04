@@ -46,13 +46,17 @@ public final class SandifiedOreRuleGameTests {
         BlockPos deepslateOre = new BlockPos((absolute.getX() & 15) == 15 ? -1 : 1, 0, 0);
         helper.setBlock(normalOre, Blocks.COAL_ORE);
         helper.setBlock(deepslateOre, Blocks.DEEPSLATE_COAL_ORE);
+        BlockPos protectedOre = normalOre.above();
+        helper.setBlock(protectedOre, Blocks.COAL_ORE);
+        BlockPos protectedPosition = helper.absolutePos(protectedOre);
 
         GeologyGenerationContext context = new GeologyGenerationContext(
                 helper.getLevel(),
                 RandomSource.create(2L),
                 absolute.getX() >> 4,
                 absolute.getZ() >> 4,
-                200000);
+                200000,
+                pos -> !pos.equals(protectedPosition));
 
         helper.assertTrue(new SandifiedOreRule().applyMappedOres(context),
                 "沙化矿石替换规则没有执行任何替换");
@@ -64,6 +68,8 @@ public final class SandifiedOreRuleGameTests {
                 helper.getLevel().getBlockState(helper.absolutePos(deepslateOre))
                         .is(ModBlocks.SANDIFIED_ORES.get("petrified_sand_coal_ore").get()),
                 "深板岩煤矿石没有转换为石化沙煤矿石");
+        helper.assertTrue(helper.getLevel().getBlockState(protectedPosition).is(Blocks.COAL_ORE),
+                "被生成范围保护的矿石应保留");
         helper.succeed();
     }
 }

@@ -1,9 +1,12 @@
 package com.minechai.create_sandustry.content.worldgen.geology.special;
 
 import com.minechai.create_sandustry.CreateSandustry;
+import com.minechai.create_sandustry.content.worldgen.geology.GeologyBiomes;
 import java.util.List;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -38,7 +41,7 @@ public final class SpecialClusterGameTests {
         BoundingBox house = new BoundingBox(0, 0, 0, 10, 10, 10);
         BoundingBox road = new BoundingBox(12, 0, 2, 14, 0, 8);
         NearbyStructureStarts structures = new NearbyStructureStarts(
-                List.of(house), List.of(house), List.of(road));
+                List.of(house), List.of(house, road), List.of(road));
 
         helper.assertFalse(structures.isWithinTargetRadius(5, 5, 16, true),
                 "道路采样不能绕开建筑保护");
@@ -46,6 +49,8 @@ public final class SpecialClusterGameTests {
                 "关闭道路采样时不应命中道路包围盒");
         helper.assertTrue(structures.isWithinTargetRadius(13, 5, 1, true),
                 "开启道路采样后应允许村庄道路位置");
+        helper.assertTrue(structures.isWithinTargetRadius(15, 5, 1, false),
+                "关闭道路采样时应保留紧邻道路外围的候选位置");
 
         SpecialClusterConfigSnapshot config = SpecialClusterConfigSnapshot.current();
         helper.assertTrue(config.catLitter().includeTargetRoads(),
@@ -54,6 +59,20 @@ public final class SpecialClusterGameTests {
                 "猫砂道路目标缺少沙漠村庄道路方块 smooth_sandstone");
         helper.assertTrue(config.catLitter().roadTargets().contains(Blocks.DIRT_PATH),
                 "猫砂道路目标缺少普通村庄道路方块 dirt_path");
+        helper.succeed();
+    }
+
+    @GameTest(template = "time_bearing_empty", templateNamespace = CreateSandustry.MODID, timeoutTicks = 20)
+    public static void desertTagIncludesSandAndBadlands(GameTestHelper helper) {
+        var biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
+        for (var biome : List.of(Biomes.DESERT, Biomes.BADLANDS, Biomes.ERODED_BADLANDS, Biomes.WOODED_BADLANDS)) {
+            helper.assertTrue(biomes.getHolderOrThrow(biome).is(GeologyBiomes.DESERTS),
+                    "沙漠类群系缺失：" + biome.location());
+        }
+        for (var biome : List.of(Biomes.PLAINS, Biomes.STONY_SHORE, Biomes.WINDSWEPT_GRAVELLY_HILLS)) {
+            helper.assertFalse(biomes.getHolderOrThrow(biome).is(GeologyBiomes.DESERTS),
+                    "非沙漠类群系不应启用地质规则：" + biome.location());
+        }
         helper.succeed();
     }
 }

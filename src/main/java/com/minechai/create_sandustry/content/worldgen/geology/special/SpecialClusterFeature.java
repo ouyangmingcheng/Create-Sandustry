@@ -1,11 +1,11 @@
 package com.minechai.create_sandustry.content.worldgen.geology.special;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
+import com.minechai.create_sandustry.content.worldgen.geology.GeologyBiomes;
+import com.minechai.create_sandustry.content.worldgen.geology.GeologyGenerationContext;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import com.minechai.create_sandustry.content.worldgen.geology.GeologyGenerationContext;
 
 /**
  * 特殊团簇 Feature 的公共入口。所有子类只在当前生成区块内写入。
@@ -24,7 +24,8 @@ public abstract class SpecialClusterFeature extends Feature<SpecialClusterFeatur
         }
 
         SpecialClusterConfigSnapshot config = SpecialClusterConfigSnapshot.current();
-        if (!config.enabled()) {
+        if (!config.enabled()
+                || !GeologyBiomes.mayContainDesert(featureContext.level(), new ChunkPos(featureContext.origin()))) {
             return false;
         }
         return placeSpecial(featureContext, config);
@@ -38,12 +39,13 @@ public abstract class SpecialClusterFeature extends Feature<SpecialClusterFeatur
             FeaturePlaceContext<SpecialClusterFeatureConfiguration> featureContext,
             SpecialClusterConfigSnapshot config) {
         WorldGenLevel level = featureContext.level();
-        BlockPos origin = featureContext.origin();
+        ChunkPos chunk = new ChunkPos(featureContext.origin());
         return new GeologyGenerationContext(
                 level,
                 featureContext.random(),
-                SectionPos.blockToSectionCoord(origin.getX()),
-                SectionPos.blockToSectionCoord(origin.getZ()),
-                config.maxBlockChecksPerFeature());
+                chunk.x,
+                chunk.z,
+                config.maxBlockChecksPerFeature(),
+                pos -> GeologyBiomes.allows(level, pos));
     }
 }

@@ -22,11 +22,6 @@ public record SpecialClusterConfigSnapshot(
         StructureClusterSettings catLitter,
         StructureClusterSettings livingSand) {
 
-    private static final Set<ResourceLocation> SUSPICIOUS_SAND_BIOMES = Set.of(
-            id("minecraft:desert"));
-    private static final Set<ResourceLocation> SUSPICIOUS_GRAVEL_BIOMES = Set.of(
-            id("minecraft:windswept_gravelly_hills"),
-            id("minecraft:stony_shore"));
     private static final Set<ResourceLocation> VILLAGES = Set.of(
             id("minecraft:village_plains"),
             id("minecraft:village_desert"),
@@ -72,10 +67,9 @@ public record SpecialClusterConfigSnapshot(
     private static SpecialClusterConfigSnapshot build(boolean enabled) {
         TerrainClusterSettings suspiciousSand = new TerrainClusterSettings(
                 enabled,
-                SUSPICIOUS_SAND_BIOMES,
                 Set.of(Blocks.SAND),
                 10,
-                0.55D,
+                0.25D,
                 4,
                 8,
                 50,
@@ -85,7 +79,6 @@ public record SpecialClusterConfigSnapshot(
 
         TerrainClusterSettings suspiciousGravel = new TerrainClusterSettings(
                 enabled,
-                SUSPICIOUS_GRAVEL_BIOMES,
                 Set.of(Blocks.GRAVEL),
                 5,
                 0.30D,
@@ -145,7 +138,6 @@ public record SpecialClusterConfigSnapshot(
 
     public record TerrainClusterSettings(
             boolean enabled,
-            Set<ResourceLocation> biomes,
             Set<Block> targets,
             int attemptsPerChunk,
             double spawnChance,

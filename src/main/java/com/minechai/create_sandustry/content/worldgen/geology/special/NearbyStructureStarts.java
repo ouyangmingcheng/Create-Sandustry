@@ -7,6 +7,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -24,7 +25,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 /**
- * 当前区块 3×3 世界生成缓存内的结构快照。
+ * 从世界生成缓存安全查询结构部件。
  *
  * <p>不调用 StructureManager#startsForStructure，避免 fillStartsForStructure
  * 请求远端 structure reference 指向的区块。这里只解析起点区块也在缓存内的引用。</p>
@@ -49,16 +50,72 @@ public record NearbyStructureStarts(
         return find(level, center, Set.of(), 0);
     }
 
+    public static Predicate<BlockPos> outsideStructureBlocks(WorldGenLevel level, ChunkPos center) {
+        List<BoundingBox> pieces = new ArrayList<>();
+        List<BoundingBox> terrainMatchingPieces = new ArrayList<>();
+        for (StructureStart start : findStarts(level, center, 0)) {
+            for (StructurePiece piece : start.getPieces()) {
+                (isRoadPiece(piece) ? terrainMatchingPieces : pieces).add(piece.getBoundingBox());
+            }
+        }
+        return pos -> {
+            for (BoundingBox box : pieces) {
+                if (box.isInside(pos)) {
+                    return false;
+                }
+            }
+            // Terrain-matching pieces can follow the surface outside their original Y range.
+            for (BoundingBox box : terrainMatchingPieces) {
+                if (containsHorizontally(box, pos.getX(), pos.getZ())) {
+                    return false;
+                }
+            }
+            return true;
+        };
+    }
+
     private static NearbyStructureStarts find(
             WorldGenLevel level,
             ChunkPos center,
             Set<ResourceLocation> targetStructures,
             int chunkRadius) {
-        if (!(level instanceof WorldGenRegion region)) {
-            return empty();
+        Set<StructureStart> starts = findStarts(level, center, chunkRadius);
+        if (starts.isEmpty()) {
+            return new NearbyStructureStarts(List.of(), List.of(), List.of());
         }
 
         Registry<Structure> registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        List<BoundingBox> protectedFootprints = new ArrayList<>();
+        List<BoundingBox> targetFootprints = new ArrayList<>();
+        List<BoundingBox> targetRoadFootprints = new ArrayList<>();
+        for (StructureStart start : starts) {
+            ResourceLocation id = registry.getKey(start.getStructure());
+            boolean target = id != null && targetStructures.contains(id);
+            for (StructurePiece piece : start.getPieces()) {
+                BoundingBox box = piece.getBoundingBox();
+                boolean road = target && isRoadPiece(piece);
+                if (road) {
+                    targetRoadFootprints.add(box);
+                } else {
+                    protectedFootprints.add(box);
+                }
+                if (target) {
+                    targetFootprints.add(box);
+                }
+            }
+        }
+
+        return new NearbyStructureStarts(
+                List.copyOf(protectedFootprints),
+                List.copyOf(targetFootprints),
+                List.copyOf(targetRoadFootprints));
+    }
+
+    private static Set<StructureStart> findStarts(WorldGenLevel level, ChunkPos center, int chunkRadius) {
+        if (!(level instanceof WorldGenRegion region)) {
+            return Set.of();
+        }
+
         Set<StructureStart> starts = Collections.newSetFromMap(new IdentityHashMap<>());
 
         for (int dx = -chunkRadius; dx <= chunkRadius; dx++) {
@@ -89,45 +146,14 @@ public record NearbyStructureStarts(
                         StructureStart start = region.getChunk(origin.x, origin.z)
                                 .getStartForStructure(structure);
                         if (start != null) {
-                            starts.add(start);
+                            addIfEligible(starts, start);
                         }
                     }
                 }
             }
         }
 
-        List<BoundingBox> protectedFootprints = new ArrayList<>();
-        List<BoundingBox> targetFootprints = new ArrayList<>();
-        List<BoundingBox> targetRoadFootprints = new ArrayList<>();
-        for (StructureStart start : starts) {
-            if (!start.isValid()) {
-                continue;
-            }
-
-            ResourceLocation id = registry.getKey(start.getStructure());
-            boolean target = id != null && targetStructures.contains(id);
-            for (StructurePiece piece : start.getPieces()) {
-                BoundingBox box = piece.getBoundingBox();
-                boolean road = target && isRoadPiece(piece);
-                if (road) {
-                    targetRoadFootprints.add(box);
-                } else {
-                    protectedFootprints.add(box);
-                }
-                if (target) {
-                    targetFootprints.add(box);
-                }
-            }
-        }
-
-        return new NearbyStructureStarts(
-                List.copyOf(protectedFootprints),
-                List.copyOf(targetFootprints),
-                List.copyOf(targetRoadFootprints));
-    }
-
-    private static NearbyStructureStarts empty() {
-        return new NearbyStructureStarts(List.of(), List.of(), List.of());
+        return starts;
     }
 
     private static void addIfEligible(Set<StructureStart> starts, StructureStart start) {
@@ -179,8 +205,8 @@ public record NearbyStructureStarts(
         if (!isOutsideAllFootprints(x, z)) {
             return false;
         }
-        if (includeTargetRoads && isInsideTargetRoad(x, z)) {
-            return true;
+        if (isInsideTargetRoad(x, z)) {
+            return includeTargetRoads;
         }
 
         long radiusSquared = (long) radius * radius;

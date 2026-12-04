@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import com.minechai.create_sandustry.content.goldmechanism.GoldParts;
 import com.minechai.create_sandustry.CreateSandustry;
 import com.minechai.create_sandustry.compat.kaleidoscope.CookeryKitchenShovels;
 
@@ -52,6 +53,7 @@ public final class ModCreativeTabs {
                 ModItems.CHOCOLATE_MOONHOP.get(),
                 ModItems.MOONHOP_BLOCK.get(),
                 ModItems.MOONHOP_BOARD.get(),
+                ModItems.GOLD_MECHANISM.get(),
                 ModItems.GRAVITY_MECHANISM.get(),
                 ModItems.GOLDEN_EXPERIENCE_NUGGET.get(),
                 ModItems.GOLDEN_EXPERIENCE_BLOCK.get(),
@@ -62,6 +64,9 @@ public final class ModCreativeTabs {
                 ModItems.SAND_SWORD.get(),
                 ModItems.SAND_MASTER_SWORD.get(),
                 ModItems.GOLDEN_BRUSH.get());
+        for (int value = 1; value <= 9; value++) {
+            materials.add(GoldParts.stack(value));
+        }
         if (CookeryKitchenShovels.GOLDEN_KITCHEN_SHOVEL.isBound()) {
             materials.add(CookeryKitchenShovels.GOLDEN_KITCHEN_SHOVEL.toStack());
         }

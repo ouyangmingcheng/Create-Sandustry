@@ -8,11 +8,6 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -27,10 +22,7 @@ final class TerrainClusterSupport {
             GeologyGenerationContext context,
             TerrainClusterSettings settings,
             Block replacement) {
-        if (settings.targets().isEmpty() || settings.maxClustersPerChunk() == 0 || settings.biomes().isEmpty()) {
-            return false;
-        }
-        if (!mayContainAllowedBiome(context, settings.biomes())) {
+        if (settings.targets().isEmpty() || settings.maxClustersPerChunk() == 0) {
             return false;
         }
 
@@ -47,9 +39,7 @@ final class TerrainClusterSupport {
             }
 
             BlockPos anchor = findAnchor(context, settings);
-            if (anchor == null
-                    || !structures.isOutsideAllFootprints(anchor)
-                    || !isBiomeAllowed(context, anchor, settings.biomes())) {
+            if (anchor == null || !structures.isOutsideAllFootprints(anchor)) {
                 continue;
             }
 
@@ -78,7 +68,7 @@ final class TerrainClusterSupport {
             }
             cursor.set(x, y, z);
             BlockState state = context.level().getBlockState(cursor);
-            if (settings.targets().contains(state.getBlock())) {
+            if (settings.targets().contains(state.getBlock()) && context.canReplaceAt(cursor)) {
                 return cursor.immutable();
             }
         }
@@ -134,39 +124,12 @@ final class TerrainClusterSupport {
             TerrainClusterSettings settings,
             Block replacement,
             PositionGuard guard) {
-        if (!context.contains(pos.getX(), pos.getY(), pos.getZ())
-                || pos.getY() < settings.minY()
+        if (pos.getY() < settings.minY()
                 || pos.getY() > settings.maxY()
-                || !guard.test(pos)
-                || !isBiomeAllowed(context, pos, settings.biomes())) {
+                || !guard.test(pos)) {
             return false;
         }
         return context.replaceIfAllowedWithLoot(pos, settings.targets(), replacement, settings.lootTable());
-    }
-
-    private static boolean mayContainAllowedBiome(
-            GeologyGenerationContext context,
-            Set<ResourceLocation> allowedBiomes) {
-        int[] xs = {context.chunkMinX(), context.chunkMaxX(), context.chunkMinX(), context.chunkMaxX()};
-        int[] zs = {context.chunkMinZ(), context.chunkMinZ(), context.chunkMaxZ(), context.chunkMaxZ()};
-        for (int i = 0; i < xs.length; i++) {
-            int x = xs[i];
-            int z = zs[i];
-            if (isBiomeAllowed(context, new BlockPos(x, context.surfaceY(x, z), z), allowedBiomes)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean isBiomeAllowed(
-            GeologyGenerationContext context,
-            BlockPos pos,
-            Set<ResourceLocation> allowedBiomes) {
-        Registry<Biome> registry = context.level().registryAccess().registryOrThrow(Registries.BIOME);
-        Holder<Biome> biome = context.level().getBiome(pos);
-        ResourceLocation id = registry.getKey(biome.value());
-        return id != null && allowedBiomes.contains(id);
     }
 
     @FunctionalInterface
