@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": ["S S", "EBE", "S S"],
+  "key": {
+    "S": {"item": "createsandustry:sand_casing"},
+    "E": {"item": "create:electron_tube"},
+    "B": {"item": "create:brass_block"}
+  },
+  "result": {"id": "createsandustry:florinol_battery", "count": 1}
+}

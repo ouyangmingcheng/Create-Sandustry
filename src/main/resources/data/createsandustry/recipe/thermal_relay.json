@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["BPB", "PCP", "BPB"],
+  "key": {
+    "B": {"item": "create:brass_casing"},
+    "P": {"item": "create:copper_sheet"},
+    "C": {"item": "minecraft:copper_block"}
+  },
+  "result": {"id": "createsandustry:thermal_relay", "count": 1}
+}
