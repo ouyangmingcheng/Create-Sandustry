@@ -13,7 +13,8 @@ public final class ModConfigs {
     public static final ModConfigSpec.BooleanValue WORLDGEN_ENABLED = BUILDER
             .comment("沙金工艺所有自然世界生成的总开关。默认关闭。",
                     "开启后在沙漠类群系启用基础地质替换、可疑沙/沙砾、猫砂和活沙团簇。",
-                    "关闭后所有相关 Feature 立即返回，不扫描方块、读取结构引用或生成方块。",
+                    "原版主世界的温暖干燥内陆会生成更多连片的普通沙漠，三种恶地维持原有分布。",
+                    "关闭后保留原版群系分布，并跳过沙金工艺的自然生成 Feature。",
                     "只影响新生成区块，不会回写已有区块。")
             .define("worldgen.enabled", false);
 
