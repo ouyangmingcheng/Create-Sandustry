@@ -12,11 +12,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = FilterItem.class, remap = false)
 public abstract class GoldPartFilterMixin {
     @Inject(method = "testDirect", at = @At("HEAD"), cancellable = true)
-    private static void createsandustry$matchGoldValue(ItemStack filter, ItemStack candidate, boolean exact,
+    private static void createsandustry$matchGoldState(ItemStack filter, ItemStack candidate, boolean exact,
                                                        CallbackInfoReturnable<Boolean> cir) {
         if (!exact && filter.is(ModItems.INCOMPLETE_GOLD_MECHANISM)) {
-            int value = GoldParts.value(filter);
-            cir.setReturnValue(value > 0 && GoldParts.value(candidate) == value);
+            cir.setReturnValue(GoldParts.value(filter) > 0
+                    && GoldParts.filterIdentity(filter).equals(GoldParts.filterIdentity(candidate)));
         }
     }
 }

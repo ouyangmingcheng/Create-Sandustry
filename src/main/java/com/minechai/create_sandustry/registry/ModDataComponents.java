@@ -7,6 +7,7 @@ import com.minechai.create_sandustry.api.florinol.FlorinolToolBinding;
 import com.minechai.create_sandustry.api.florinol.FlorinolToolEnergySnapshot;
 import com.minechai.create_sandustry.compat.kaleidoscope.KitchenShovelProgress;
 import com.minechai.create_sandustry.content.moonhop.MoonhopProcessState;
+import com.minechai.create_sandustry.content.goldmechanism.GoldPartBinding;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.core.UUIDUtil;
@@ -21,6 +22,11 @@ public final class ModDataComponents {
     public static final DeferredRegister<DataComponentType<?>> DATA_COMPONENT_TYPES =
             DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, CreateSandustry.MODID);
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<GoldPartBinding>> GOLD_PART_BINDING =
+            DATA_COMPONENT_TYPES.register("gold_part_binding", () -> DataComponentType.<GoldPartBinding>builder()
+                    .persistent(GoldPartBinding.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodec(GoldPartBinding.CODEC))
+                    .build());
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GOLD_PART_VALUE =
             DATA_COMPONENT_TYPES.register("gold_part_value", () -> DataComponentType.<Integer>builder()
                     .persistent(Codec.intRange(1, 9))

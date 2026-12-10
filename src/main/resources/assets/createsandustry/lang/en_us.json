@@ -1,9 +1,17 @@
 {
+  "recipe.createsandustry.tag_crushing.random_one": "Randomly yields 1 item from %s",
+  "recipe.createsandustry.tag_crushing.empty": "Item tag is missing or empty",
   "item.createsandustry.gold_mechanism": "Gold Mechanism",
   "item.createsandustry.incomplete_gold_mechanism": "Precision Mechanism within a Precision Mechanism",
   "tooltip.createsandustry.gold_part.value": "Part value: %s",
-  "tooltip.createsandustry.gold_part.no_progress": "Assembly progress: none",
-  "tooltip.createsandustry.gold_part.material": "Installation material only",
+  "tooltip.createsandustry.gold_part.material": "Installation material for this step only",
+  "tooltip.createsandustry.gold_part.target": "Installation step: %s%% → %s%%",
+  "tooltip.createsandustry.gold_part.workpiece": "Can continue assembly or be used in the Mechanical Crafter",
+  "tooltip.createsandustry.gold_part.obsolete": "Unbound part from the old recipe",
+  "tooltip.createsandustry.gold_part.incompatible": "Incompatible with this world's assembly order",
+  "item.createsandustry.gold_mechanism.tooltip.summary": "An _industrial singularity_. A reusable catalyst.",
+  "item.createsandustry.gold_mechanism.tooltip.condition1": "When Held by a Deployer",
+  "item.createsandustry.gold_mechanism.tooltip.behaviour1": "Turns any valid sequenced assembly workpiece directly into its _main result_. Gold Mechanism assembly still proceeds step by step.",
   "tooltip.createsandustry.gold_part.next": "Next installation requires value %s",
   "tooltip.createsandustry.gold_part.addition": "Horizontal addition",
   "tooltip.createsandustry.gold_part.subtraction": "Vertical subtraction",
@@ -324,6 +332,7 @@
   "item.createsandustry.golden_experience_nugget.tooltip.condition1": "When Used",
   "item.createsandustry.golden_experience_nugget.tooltip.behaviour1": "_Absorb_ the contained _experience_",
   "createsandustry.ponder.golden_experience.header": "Golden Experience Block Conversion",
-  "createsandustry.ponder.golden_experience.text_1": "Place a Block of Experience near a charged Creeper.",
-  "createsandustry.ponder.golden_experience.text_2": "The explosion may turn it into a Block of Golden Experience."
+  "createsandustry.ponder.golden_experience.text_1": "Explosions can turn Experience Blocks into Golden Experience Blocks",
+  "createsandustry.ponder.golden_experience.text_2": "Stronger explosions improve the odds; failed conversions are destroyed",
+  "jei.createsandustry.golden_experience_conversion": "Explosions can turn Experience Blocks into Golden Experience Blocks. Stronger explosions improve the chance; End Crystals and stronger explosions guarantee conversion. Failed conversions are destroyed according to normal explosion rules."
 }

@@ -1,6 +1,7 @@
 package com.minechai.create_sandustry.infrastructure;
 
 import com.minechai.create_sandustry.content.goldmechanism.GoldAssemblyOrder;
+import com.minechai.create_sandustry.content.goldmechanism.GoldCatalyst;
 import com.minechai.create_sandustry.CreateSandustry;
 import com.minechai.create_sandustry.content.sifting.SiftingBeltEvents;
 import com.minechai.create_sandustry.content.sand.SandFortuneDrops;
@@ -50,6 +51,7 @@ public final class SandustryEvents {
         // 时间轴承：服务端状态、区块生命周期和世界时间增量。
         NeoForge.EVENT_BUS.addListener(GoldAssemblyOrder::onServerStarted);
         NeoForge.EVENT_BUS.addListener(GoldAssemblyOrder::onDatapackSync);
+        NeoForge.EVENT_BUS.addListener(GoldCatalyst::onRecipeSearch);
         NeoForge.EVENT_BUS.addListener(TimeBearingEvents::onServerStarted);
         NeoForge.EVENT_BUS.addListener(TimeBearingEvents::onServerStopped);
         NeoForge.EVENT_BUS.addListener(TimeBearingEvents::onServerTick);

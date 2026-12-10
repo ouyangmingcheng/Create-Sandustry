@@ -141,6 +141,44 @@
 
 可在 [配方目录](src/main/resources/data/createsandustry/recipe) 与 [旋律谜题目录](src/main/resources/data/createsandustry/melody_puzzle) 查看现有数据。整合包可通过数据包覆盖配方、战利品、标签和谜题；具体产出与数值以当前整合包配置及游戏内 JEI 为准。
 
+### 粉碎轮标签产物
+
+使用 `createsandustry:tag_crushing` 序列化器。粉碎轮每消耗一件输入，就从当前物品标签的不同成员中等概率抽取一件。每次抽取独立，同一批可重复抽中同一成员。JEI 的粉碎分类会轮播候选产物，每个成员都可用于反查配方。
+
+把以下配方保存为数据包中的 `data/csd/recipe/existence/random_fragment.json`。
+
+```json
+{
+  "type": "createsandustry:tag_crushing",
+  "ingredients": [{ "item": "csd:existence/nothing" }],
+  "processing_time": 100,
+  "result": { "tag": "csd:existence/fragments", "count": 1 }
+}
+```
+
+`ingredients` 只接受一个配料，可写注册物品或物品标签。`processing_time` 默认 100，使用 Create 的粉碎计时。`result.tag` 写物品标签 ID，不加 `#`。省略 `count` 时取 1，当前只支持 1。数据包可在 `data/csd/tags/item/existence/fragments.json` 的 `values` 中列出整合包已注册的碎片 ID。
+
+也可以在 `kubejs/server_scripts/tag_crushing.js` 中同时声明标签和同一条配方。
+
+```js
+ServerEvents.tags('item', event => {
+  global.existenceFragments.forEach(fragment => {
+    event.add('csd:existence/fragments', 'csd:' + fragment.path)
+  })
+})
+
+ServerEvents.recipes(event => {
+  event.custom({
+    type: 'createsandustry:tag_crushing',
+    ingredients: [{ item: 'csd:existence/nothing' }],
+    processing_time: 100,
+    result: { tag: 'csd:existence/fragments', count: 1 }
+  }).id('csd:existence/random_fragment')
+})
+```
+
+两种方式均使用整合包提供的 `csd` 物品，84 个不同碎片各有 1/84 的抽中概率。在 `/reload` 后，尚未结算的批次使用更新后的标签，已经结算的批次继续交付原产物。若加工到结算时配方失效或标签无可用成员，粉碎轮会记录配方和标签 ID，并沿正常出口退回整批输入。
+
 ### KubeJS 配方
 
 安装 KubeJS 后，在 `kubejs/server_scripts/` 中添加脚本，使用 `/reload` 加载。两种配方都支持用物品 ID、`Item.of(...)` 或带 `count` 和 `chance` 的对象填写产出。输入可以是物品 ID 或 `#标签`。

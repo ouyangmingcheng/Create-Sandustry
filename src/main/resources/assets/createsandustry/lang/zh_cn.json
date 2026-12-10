@@ -1,9 +1,17 @@
 {
-  "item.createsandustry.gold_mechanism": "金构件",
+  "recipe.createsandustry.tag_crushing.random_one": "从标签 %s 中随机产出 1 件",
+  "recipe.createsandustry.tag_crushing.empty": "物品标签缺失或为空",
+  "item.createsandustry.gold_mechanism": "金密构件",
   "item.createsandustry.incomplete_gold_mechanism": "精密构件中的精密构件",
   "tooltip.createsandustry.gold_part.value": "零件数值：%s",
-  "tooltip.createsandustry.gold_part.no_progress": "组装进度：无",
-  "tooltip.createsandustry.gold_part.material": "仅可作为安装零件",
+  "tooltip.createsandustry.gold_part.material": "仅可作为指定工序的安装材料",
+  "tooltip.createsandustry.gold_part.target": "安装工序：%s%% → %s%%",
+  "tooltip.createsandustry.gold_part.workpiece": "可继续组装或投入动力合成器",
+  "tooltip.createsandustry.gold_part.obsolete": "旧版未绑定的运算零件",
+  "tooltip.createsandustry.gold_part.incompatible": "与当前存档的组装配方不兼容",
+  "item.createsandustry.gold_mechanism.tooltip.summary": "_工业的奇点_。一种可反复使用的催化剂。",
+  "item.createsandustry.gold_mechanism.tooltip.condition1": "由机械手持有时",
+  "item.createsandustry.gold_mechanism.tooltip.behaviour1": "可将处于任意有效进度的序列组装半成品直接加工为_主成品_。金密构件自身的组装仍须逐步完成。",
   "tooltip.createsandustry.gold_part.next": "下一步安装所需数值：%s",
   "tooltip.createsandustry.gold_part.addition": "横向加法",
   "tooltip.createsandustry.gold_part.subtraction": "纵向减法",
@@ -324,6 +332,7 @@
   "item.createsandustry.golden_experience_nugget.tooltip.condition1": "使用时",
   "item.createsandustry.golden_experience_nugget.tooltip.behaviour1": "_吸收_其中包含的_经验值_",
   "createsandustry.ponder.golden_experience.header": "金验块的转化",
-  "createsandustry.ponder.golden_experience.text_1": "将经验块放在闪电苦力怕旁。",
-  "createsandustry.ponder.golden_experience.text_2": "引爆后，经验块有机会转化为金验块。"
+  "createsandustry.ponder.golden_experience.text_1": "爆炸可使经验块转化为金验块",
+  "createsandustry.ponder.golden_experience.text_2": "爆炸越强，成功率越高 失败则被炸毁",
+  "jei.createsandustry.golden_experience_conversion": "爆炸可使经验块转化为金验块。爆炸越强，成功率越高；末影水晶及更强的爆炸可保证转化。转化失败时，经验块会按正常爆炸规则被破坏。"
 }

@@ -1,6 +1,7 @@
 package com.minechai.create_sandustry.compat.jei;
 
 import com.minechai.create_sandustry.content.goldmechanism.GoldParts;
+import com.minechai.create_sandustry.content.goldmechanism.GoldCatalyst;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
 import mezz.jei.api.ingredients.subtypes.UidContext;
@@ -17,6 +18,8 @@ import com.simibubi.create.Create;
 import com.simibubi.create.compat.jei.ConversionRecipe;
 import com.simibubi.create.compat.jei.category.CreateRecipeCategory;
 import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe.Builder;
+import com.simibubi.create.content.kinetics.deployer.DeployerApplicationRecipe;
+import net.minecraft.client.Minecraft;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -25,6 +28,7 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -40,17 +44,20 @@ public final class SandustryJeiPlugin implements IModPlugin {
     private static final RecipeType<RecipeHolder<ConversionRecipe>> MYSTERY_CONVERSION =
             RecipeType.createRecipeHolderType(Create.asResource("mystery_conversion"));
 
+    private static final RecipeType<RecipeHolder<DeployerApplicationRecipe>> DEPLOYING =
+            RecipeType.createRecipeHolderType(Create.asResource("deploying"));
+
     @Override
     public void registerItemSubtypes(ISubtypeRegistration registration) {
         registration.registerSubtypeInterpreter(ModItems.INCOMPLETE_GOLD_MECHANISM.get(), new ISubtypeInterpreter<ItemStack>() {
             @Override
             public Object getSubtypeData(ItemStack stack, UidContext context) {
-                return GoldParts.value(stack);
+                return GoldParts.filterIdentity(stack);
             }
 
             @Override
             public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
-                return Integer.toString(GoldParts.value(stack));
+                return GoldParts.filterIdentity(stack).toString();
             }
         });
     }
@@ -91,6 +98,12 @@ public final class SandustryJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
+        registration.addItemStackInfo(ModItems.GOLDEN_EXPERIENCE_BLOCK.get().getDefaultInstance(),
+                Component.translatable("jei.createsandustry.golden_experience_conversion"));
+        var level = Minecraft.getInstance().level;
+        if (level != null) {
+            registration.addRecipes(DEPLOYING, GoldCatalyst.displays(level.getRecipeManager(), level.registryAccess()));
+        }
         if (this.category != null) {
             this.category.registerRecipes(registration);
         }

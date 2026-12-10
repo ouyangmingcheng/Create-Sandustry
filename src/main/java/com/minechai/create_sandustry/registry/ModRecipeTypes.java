@@ -13,6 +13,7 @@ import com.minechai.create_sandustry.content.sand.CauldronConversionRecipeSerial
 import com.minechai.create_sandustry.content.sand.CauldronConversionRecipe;
 import com.minechai.create_sandustry.CreateSandustry;
 import com.minechai.create_sandustry.content.gravity.BounceActivationRecipe;
+import com.minechai.create_sandustry.content.crushing.TagCrushingRecipe;
 import com.simibubi.create.content.kinetics.deployer.ItemApplicationRecipe;
 import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
@@ -36,6 +37,8 @@ public final class ModRecipeTypes {
             RECIPE_SERIALIZERS.register("gold_arithmetic", GoldArithmeticRecipe.Serializer::new);
     public static final DeferredHolder<RecipeSerializer<?>, GoldAssemblyRecipe.Serializer> GOLD_ASSEMBLY =
             RECIPE_SERIALIZERS.register("gold_assembly", GoldAssemblyRecipe.Serializer::new);
+    public static final DeferredHolder<RecipeSerializer<?>, TagCrushingRecipe.Serializer> TAG_CRUSHING =
+            RECIPE_SERIALIZERS.register("tag_crushing", TagCrushingRecipe.Serializer::new);
     public static final ResourceLocation CAULDRON_CONVERSION_ID =
             ResourceLocation.fromNamespaceAndPath(CreateSandustry.MODID, "cauldron_conversion");
     public static final ResourceLocation RANDOM_SAPLING_MIXING_ID =

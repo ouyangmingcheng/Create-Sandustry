@@ -1,0 +1,12 @@
+{
+  "type": "create:compacting",
+  "heat_requirement": "superheated",
+  "ingredients": [
+    { "item": "createsandustry:golden_heart" },
+    { "item": "createsandustry:golden_heart" },
+    { "item": "minecraft:dirt" }
+  ],
+  "results": [
+    { "id": "createsandustry:golden_dirt", "count": 1 }
+  ]
+}

@@ -30,6 +30,9 @@ public final class SandustryMixinPlugin implements IMixinConfigPlugin, IMixinErr
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.endsWith(".CrushingTagJeiMixin")) {
+            return isClassPresent("mezz.jei.api.gui.builder.IRecipeLayoutBuilder");
+        }
         if (mixinClassName.endsWith(".GoldAssemblyJeiMixin")) {
             return isClassPresent("mezz.jei.api.gui.widgets.IRecipeExtrasBuilder")
                     && !isClassPresent("com.starion.createjeicompat.SequencedAssemblyPageManager");
