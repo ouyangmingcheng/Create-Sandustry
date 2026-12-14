@@ -1,0 +1,12 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "createsandustry:gui/sprites/hud/heart/sand_full"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:gui/sprites/hud/heart/absorbing_full"
+    }
+  ]
+}

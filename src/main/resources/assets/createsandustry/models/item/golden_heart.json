@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "createsandustry:item/golden_heart"
+    "layer0": "minecraft:gui/sprites/hud/heart/absorbing_full"
   }
 }
